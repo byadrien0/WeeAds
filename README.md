@@ -38,7 +38,7 @@ Set up **OAuth2** to securely integrate the following services:
 * **Twitch** 🎮
 * **Discord** 💬
 
-All client IDs and secrets are now **centralized** in the file:
+Modify the configuration file:
 
 📂 **`/includes/api_tokens.php`**
 
@@ -63,6 +63,7 @@ $twitchOAuthToken   = 'UPDATE_HERE';
 $metaClientId       = 'UPDATE_HERE';
 $metaOAuthToken     = 'UPDATE_HERE';
 
+
 // ============================
 // Section 2 : Autres API Tokens
 // ============================
@@ -80,8 +81,24 @@ $twitchAppToken     = 'UPDATE_HERE';
 // ============================
 
 // ---- Stripe Payment ----
-$stripeApiKey          = 'UPDATE_HERE';
-$stripeEndpointSecret  = 'UPDATE_HERE';
+$stripeApiKey         = 'UPDATE_HERE';
+$stripeEndpointSecret = 'UPDATE_HERE';
+```
+
+📂 **`/auth/auth-form-update.php`** (Redirect URIs for OAuth2)
+
+```php
+// OAuth2 Configuration for Discord
+$redirect_uri_discord = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=discord';
+
+// OAuth2 Configuration for Google
+$redirect_uri_google = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=google';
+
+// OAuth2 Configuration for Twitch
+$redirect_uri_twitch = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=twitch';
+
+// OAuth2 Configuration for Meta
+$redirect_uri_meta = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=meta';
 ```
 
 ### 2️⃣ Plugins and Bots 🤖
@@ -98,7 +115,7 @@ For the **Discord bot**, you can download the **source code** via the following 
 
 ### 3️⃣ Stripe Integration 💳
 
-Set up **Stripe** via a webhook for automated and secure payment management.
+📂 **Modify the file `/includes/api_tokens.php`**
 
 ---
 
@@ -106,9 +123,25 @@ Set up **Stripe** via a webhook for automated and secure payment management.
 
 A **blank database** with all necessary tables is available in the root directory of the project.
 
-📂 **File:** `adnow_with_test_data.sql`
+📂 **File:** `adnow.sql`
 
 To set up the database, simply import this SQL file into your MySQL server (or in phpMyAdmin).
+
+➡️ The provided database includes a **test user with pre-filled data**.
+
+You can test the site **without being connected to OAuth2**, but with **limited functionalities**. To enable test mode:
+
+1. Go to `📂 /includes/config.php`
+2. Uncomment the following lines:
+
+```php
+####  TEST ACCOUNT  ####
+# $_SESSION['user_id'] = 1;
+# $user_id = 1;
+```
+
+This will automatically connect all users accessing the site as **User ID 1** (test user).
+**⚠️ This mode is strictly for development/testing and must be disabled in production!**
 
 ---
 
@@ -133,6 +166,7 @@ At this stage, there may be some pointing or implementation errors. However, the
 ## 🤝 Contribution
 
 Feel free to **contribute** or **ask questions** about the project via **issues** or by submitting **pull requests**! 🚀
+
 ---
 
 ## 👋 Project Participants Credits
@@ -147,30 +181,16 @@ Feel free to **contribute** or **ask questions** about the project via **issues*
 
 ![image](https://github.com/user-attachments/assets/b0f0c615-6052-44cb-baa3-f9806d5b63e8)
 
----
-
 ![image](https://github.com/user-attachments/assets/51651748-65c8-417f-9b48-099817635a98)
-
----
 
 ![image](https://github.com/user-attachments/assets/3899a9f0-06a0-4ecc-bc11-430f7fffb690)
 
----
-
 ![image](https://github.com/user-attachments/assets/715bdefa-bace-4ba3-957a-b36b16b26483)
-
----
 
 ![image](https://github.com/user-attachments/assets/f786a044-52db-4d57-b8f9-fbde2df24287)
 
----
-
 ![image](https://github.com/user-attachments/assets/096d3b3f-edec-42bf-9dc5-8c5d19c40535)
 
----
-
 ![image](https://github.com/user-attachments/assets/9f5d784a-1674-47b8-afef-ddc40b8e9b93)
-
----
 
 ![image](https://github.com/user-attachments/assets/0d881e2f-fbe5-4a3c-9b7f-049e01559fb5)
