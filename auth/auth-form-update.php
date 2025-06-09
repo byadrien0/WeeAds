@@ -1,0 +1,210 @@
+<?php
+
+include $_SERVER['DOCUMENT_ROOT'] . '/includes/config.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/includes/api_tokens.php';
+
+// Rediriger l'utilisateur vers la page d'accueil s'il est déjà connecté.
+if (isset($_SESSION['user_id'])) {
+    header("Location: /");
+    exit();
+}
+
+// Configuration OAuth2 Discord
+$redirect_uri_discord = 'https://adnow.online/auth/auth-form-update.php?selected_provider=discord';
+
+// Configuration OAuth2 Google
+$redirect_uri_google = 'https://adnow.online/auth/auth-form-update.php?selected_provider=google';
+
+// Configuration OAuth2 Twitch
+$redirect_uri_twitch = 'https://adnow.online/auth/auth-form-update.php?selected_provider=twitch';
+
+// Configuration OAuth2 Meta
+$redirect_uri_meta = 'https://adnow.online/auth/auth-form-update.php?selected_provider=meta';
+
+// Étape 1: Redirection vers la page d'authentification
+if (isset($_GET['provider'])) {
+    if ($_GET['provider'] == 'discord') {
+        $url = "https://discord.com/api/oauth2/authorize?client_id=$discordClientId&redirect_uri=$redirect_uri_discord&response_type=code&scope=identify%20email";
+    } elseif ($_GET['provider'] == 'google') {
+        $url = "https://accounts.google.com/o/oauth2/auth?client_id=$googleClientId&redirect_uri=$redirect_uri_google&response_type=code&scope=https://www.googleapis.com/auth/userinfo.email%20https://www.googleapis.com/auth/userinfo.profile";
+    } elseif ($_GET['provider'] == 'twitch') {
+        $url = "https://id.twitch.tv/oauth2/authorize?client_id=$twitchClientId&redirect_uri=$redirect_uri_twitch&response_type=code&scope=user:read:email";
+    } elseif ($_GET['provider'] == 'meta') {
+        $url = "https://www.facebook.com/v10.0/dialog/oauth?client_id=$metaClientId&redirect_uri=$redirect_uri_meta&response_type=code&scope=email,public_profile";
+    }
+    header("Location: $url");
+    exit();
+}
+
+// Étape 2: Récupération du code d'authentification et échange contre un token d'accès
+if (isset($_GET['code'])) {
+    if (isset($_GET['selected_provider'])) {
+        $selected_provider = $_GET['selected_provider'];
+        $code = $_GET['code'];
+        $provider_id = '';
+
+        if ($selected_provider == 'discord') {
+            $access_token = getAccessToken('https://discord.com/api/oauth2/token', [
+                'client_id' => $discordClientId,
+                'client_secret' => $discordOAuthToken,
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'redirect_uri' => $redirect_uri_discord,
+                'scope' => 'identify email'
+            ]);
+
+            $user_info = getUserInfo('https://discord.com/api/users/@me', ["Authorization: Bearer $access_token", 'User-Agent: My-App']);
+            $provider_id = $user_info['id'];
+            $avatar_url = "https://cdn.discordapp.com/avatars/{$user_info['id']}/{$user_info['avatar']}.png";
+            $username = $user_info['username'];
+            $primary_email = $user_info['email'];
+        } elseif ($selected_provider == 'google') {
+            $access_token = getAccessToken('https://accounts.google.com/o/oauth2/token', [
+                'code' => $code,
+                'client_id' => $googleClientId,
+                'client_secret' => $googleOAuthToken,
+                'redirect_uri' => $redirect_uri_google,
+                'grant_type' => 'authorization_code',
+            ]);
+
+            $user_info = getUserInfo('https://www.googleapis.com/oauth2/v1/userinfo?access_token=' . $access_token, []);
+            $provider_id = $user_info['id'];
+            $avatar_url = $user_info['picture'];
+            $username = isset($user_info['given_name']) ? $user_info['given_name'] : '';
+            $primary_email = isset($user_info['email']) ? $user_info['email'] : '';
+        } elseif ($selected_provider == 'twitch') {
+            $access_token = getAccessToken('https://id.twitch.tv/oauth2/token', [
+                'client_id' => $twitchClientId,
+                'client_secret' => $twitchOAuthToken,
+                'code' => $code,
+                'grant_type' => 'authorization_code',
+                'redirect_uri' => $redirect_uri_twitch,
+            ]);
+
+            if ($access_token) {
+                $user_info = getUserInfo('https://api.twitch.tv/helix/users', [
+                    "Authorization: Bearer $access_token",
+                    "Client-ID: $twitchClientId"
+                ]);
+
+                $provider_id = $user_info['data'][0]['id'];
+                $avatar_url = $user_info['data'][0]['profile_image_url'];
+                if (isset($user_info['data'][0])) {
+                    $username = $user_info['data'][0]['display_name'];
+                    $primary_email = $user_info['data'][0]['email'] ?? 'Email not provided';
+                }
+            }
+        } elseif ($selected_provider == 'meta') {
+            $access_token = getAccessToken('https://graph.facebook.com/v10.0/oauth/access_token', [
+                'client_id' => $metaClientId,
+                'client_secret' => $metaOAuthToken,
+                'redirect_uri' => $redirect_uri_meta,
+                'code' => $code,
+            ]);
+
+            $user_info = getUserInfo('https://graph.facebook.com/me?fields=id,name,email,picture&access_token=' . $access_token, []);
+            $provider_id = $user_info['id'];
+            $username = $user_info['name'];
+            $primary_email = $user_info['email'];
+            $avatar_url = $user_info['picture']['data']['url'];
+
+        }
+
+        // Vérifier si l'utilisateur est déjà inscrit
+        $stmt = $con->prepare('SELECT * FROM users WHERE acc_provider_id = ? AND acc_type = ?');
+        $stmt->bind_param('ss', $provider_id, $selected_provider);
+        $stmt->execute();
+        $result = $stmt->get_result()->fetch_assoc();
+
+        if ($result) {
+            $_SESSION['user_id'] = $result['id'];
+            $user_id = $_SESSION['user_id'];
+            addNotification($con, $user_id, "Connexion réalisée avec succès !", "Succès", $no_connect_user_id, $no_connect_ip);
+        } else {
+            $account_type = $selected_provider;
+            $random_number = rand(1, 99999);
+
+            $stmt = $con->prepare('INSERT INTO users (acc_username, acc_email, acc_type, acc_logo, acc_affiliate_id, acc_provider_id) VALUES (?, ?, ?, ?, ?, ?)');
+            $stmt->bind_param('ssssss', $username, $primary_email, $account_type, $avatar_url, $random_number, $provider_id);
+            $stmt->execute();
+            $user_id = $stmt->insert_id;
+
+            // Vérifier si un parrainage est en cours
+            if (isset($_SESSION['parrainage_id'])) {
+                $parrainage_id = $_SESSION['parrainage_id'];
+                $parrainage_valeur = false;
+
+                // Préparer la requête SQL pour vérifier l'existence du parrainage_id
+                $sql = "SELECT id FROM users WHERE acc_affiliate_id = ?";
+                $stmt = $con->prepare($sql);
+                $stmt->bind_param("s", $parrainage_id);
+                $stmt->execute();
+                $stmt->store_result();
+
+                // Vérifier si un enregistrement correspondant a été trouvé
+                if ($stmt->num_rows > 0) {
+                    // Récupérer user_id et le stocker dans $parrainage_user_id
+                    $stmt->bind_result($parrainage_user_id);
+                    $stmt->fetch();
+                    $parrainage_valeur = true;
+                }
+
+                // Insérer la valeur de parrainage_user_id dans la colonne parrainage_id de la table users
+                if ($parrainage_valeur) {
+                    $update_sql = "UPDATE users SET parrainage_id = ? WHERE id = ?";
+                    $stmt_update = $con->prepare($update_sql);
+                    $stmt_update->bind_param("ii", $parrainage_user_id, $user_id);
+                    $stmt_update->execute();
+                }
+            }
+
+            // Mettre à jour la session et ajouter une notification
+            $_SESSION['user_id'] = $user_id;
+            $user_id = $_SESSION['user_id'];
+            addNotification($con, $user_id, "Inscription réalisée avec succès !", "Succès", $no_connect_user_id, $no_connect_ip);
+        }
+
+        // Rediriger vers la page d'accueil
+        header("Location: /");
+        exit();
+    }
+}
+
+// Fonction pour obtenir un token d'accès
+function getAccessToken($url, $params)
+{
+    $curl = curl_init($url);
+    curl_setopt($curl, CURLOPT_POST, true);
+    curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($params));
+    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($curl);
+    curl_close($curl);
+
+    $response_data = json_decode($response, true);
+    return $response_data['access_token'] ?? null;
+}
+
+// Fonction pour obtenir les informations utilisateur
+function getUserInfo($url, $headers)
+{
+    $curl = curl_init($url);
+    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+    $response = curl_exec($curl);
+    curl_close($curl);
+    return json_decode($response, true);
+}
+
+// Fonction pour générer un nom de fichier aléatoire
+function generateRandomFileName($extension)
+{
+    return uniqid() . '.' . $extension;
+}
+
+// Fonction pour sauvegarder l'image de profil
+function saveProfileImage($url, $destination)
+{
+    $image = file_get_contents($url);
+    file_put_contents($destination, $image);
+}
+?>
