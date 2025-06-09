@@ -10,16 +10,16 @@ if (isset($_SESSION['user_id'])) {
 }
 
 // Configuration OAuth2 Discord
-$redirect_uri_discord = 'https://adnow.online/auth/auth-form-update.php?selected_provider=discord';
+$redirect_uri_discord = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=discord';
 
 // Configuration OAuth2 Google
-$redirect_uri_google = 'https://adnow.online/auth/auth-form-update.php?selected_provider=google';
+$redirect_uri_google = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=google';
 
 // Configuration OAuth2 Twitch
-$redirect_uri_twitch = 'https://adnow.online/auth/auth-form-update.php?selected_provider=twitch';
+$redirect_uri_twitch = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=twitch';
 
 // Configuration OAuth2 Meta
-$redirect_uri_meta = 'https://adnow.online/auth/auth-form-update.php?selected_provider=meta';
+$redirect_uri_meta = 'https://YOUR_URL/auth/auth-form-update.php?selected_provider=meta';
 
 // Étape 1: Redirection vers la page d'authentification
 if (isset($_GET['provider'])) {
