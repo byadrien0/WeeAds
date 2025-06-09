@@ -118,8 +118,27 @@ For the **Discord bot**, you can download the **source code** via the following 
 📂 **Modify the file `/includes/api_tokens.php`**
 
 ---
+---
 
 ## 🗄️ Database Setup
+
+To set up the database, simply import this SQL file into your MySQL server (or in phpmyadmin)
+
+Modify the configuration file:
+
+📂 **`/includes/database.php`**
+
+```php
+
+define('DB_SERVER', 'YOUR_DB_SERVER');
+define('DB_USER', 'YOUR_DB_USER');
+define('DB_PASS', 'YOUR_DB_PASS');
+define('DB_NAME', 'YOUR_DB_NAME');
+$con = mysqli_connect(DB_SERVER, DB_USER, DB_PASS, DB_NAME);
+if (!$con) {
+    trigger_error("Failed to connect to MySQL: " . mysqli_connect_error(), E_USER_ERROR);
+}
+```
 
 A **blank database** with all necessary tables is available in the root directory of the project.
 
