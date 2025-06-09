@@ -123,7 +123,7 @@ For the **Discord bot**, you can download the **source code** via the following 
 
 A **blank database** with all necessary tables is available in the root directory of the project.
 
-📂 **File:** `adnow.sql`
+📂 **File:** `adnow_with_test_data.sql`
 
 To set up the database, simply import this SQL file into your MySQL server (or in phpMyAdmin).
 
