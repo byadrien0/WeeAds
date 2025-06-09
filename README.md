@@ -111,7 +111,7 @@ For the **Minecraft plugin**, you can download the **source code** via the follo
 
 For the **Discord bot**, you can download the **source code** via the following **GitHub**:
 
-➡️ **[GitHub Repository Link](#)**
+➡️ **[GitHub Repository Link](https://github.com/byadrien0/adnow_discord_bot)**
 
 ### 3️⃣ Stripe Integration 💳
 
