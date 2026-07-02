@@ -1,0 +1,75 @@
+import { notFound } from 'next/navigation'
+import { requireUser } from '@/lib/session'
+import { prisma } from '@/lib/prisma'
+import { StatCard } from '@/components/dashboard/StatCard'
+import { RegenerateKeyButton } from '@/components/dashboard/RegenerateKeyButton'
+import { PLATFORM_LABELS } from '@/lib/platforms'
+import { Eye, MousePointerClick, TrendingUp } from 'lucide-react'
+import { formatCompactNumber } from '@/lib/money'
+
+export default async function PlacementDetailPage({ params }: { params: { id: string } }) {
+  const user = await requireUser()
+  const placement = await prisma.placement.findUnique({
+    where: { id: params.id },
+    include: {
+      boostProfile: true,
+      campaignPlacements: { include: { campaign: true }, orderBy: { joinedAt: 'desc' }, take: 10 },
+    },
+  })
+
+  if (!placement || placement.userId !== user.id) notFound()
+
+  const [impressions, clicks] = await Promise.all([
+    prisma.impression.count({ where: { placementId: placement.id } }),
+    prisma.click.count({ where: { placementId: placement.id } }),
+  ])
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-heading-title text-2xl">{placement.name}</h1>
+        <p className="mt-1 text-sm text-muted">
+          {PLATFORM_LABELS[placement.type]} {placement.category ? `· ${placement.category}` : ''}
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Impressions" value={formatCompactNumber(impressions)} icon={Eye} />
+        <StatCard label="Clics" value={formatCompactNumber(clicks)} icon={MousePointerClick} />
+        <StatCard label="Boost actuel" value={`×${(placement.boostProfile?.multiplier ?? 1).toFixed(2)}`} icon={TrendingUp} />
+      </div>
+
+      <div className="card p-6">
+        <span className="section-title">Clé API</span>
+        <p className="mt-1 text-sm text-muted">
+          Préfixe : <code className="rounded bg-[var(--control)] px-1.5 py-0.5">{placement.apiKeyPrefix}…</code>
+        </p>
+        <div className="mt-4">
+          <RegenerateKeyButton placementId={placement.id} />
+        </div>
+      </div>
+
+      <div className="card p-6">
+        <span className="section-title">Campagnes rejointes</span>
+        {placement.campaignPlacements.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">
+            Aucune campagne rejointe. Rends-toi sur la{' '}
+            <a href="/dashboard/marketplace" className="text-[var(--brand)] underline">
+              marketplace
+            </a>{' '}
+            pour en rejoindre.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-[var(--border)]">
+            {placement.campaignPlacements.map((cp) => (
+              <li key={cp.id} className="flex items-center justify-between py-3 text-sm">
+                <span>{cp.campaign.name}</span>
+                <span className="badge">{cp.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,478 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// Enums
+// ============================================================
+
+enum Role {
+  USER
+  MODERATOR
+  SUPPORT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum PlacementType {
+  GAME_SERVER
+  WEBSITE
+  APP
+  DISCORD
+  OTHER
+}
+
+enum PlacementStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum CampaignType {
+  TEXT
+  IMAGE_BANNER
+  VIDEO
+  OFFER
+}
+
+enum BidModel {
+  CPM
+  CPC
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  PAUSED
+  COMPLETED
+  REJECTED
+}
+
+enum CampaignPlacementStatus {
+  ACTIVE
+  PAUSED
+  REMOVED
+}
+
+enum LedgerType {
+  EARNING
+  WITHDRAWAL
+  ADJUSTMENT
+  BONUS
+  REFERRAL_COMMISSION
+  CAMPAIGN_SPEND
+  CAMPAIGN_REFUND
+}
+
+enum WithdrawalMethod {
+  STRIPE_CONNECT
+  PAYPAL
+  BANK_TRANSFER
+  CRYPTO
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum PurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum NotificationLevel {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+// ============================================================
+// Auth (NextAuth-compatible)
+// ============================================================
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================================
+// Core
+// ============================================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  name          String?
+  username      String?   @unique
+  avatarUrl     String?
+  role          Role      @default(USER)
+  banned        Boolean   @default(false)
+  bannedReason  String?
+
+  referralCode String  @unique
+  referredById String?
+  referredBy   User?   @relation("Referrals", fields: [referredById], references: [id])
+  referrals    User[]  @relation("Referrals")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  wallet        Wallet?
+  placements    Placement[]
+  campaigns     Campaign[]
+  purchases     Purchase[]
+  withdrawals   Withdrawal[]
+  notifications Notification[]
+  auditLogs     AuditLog[]           @relation("Actor")
+
+  commissionsEarned AffiliateCommission[] @relation("Referrer")
+  commissionsFrom   AffiliateCommission[] @relation("ReferredUser")
+
+  @@index([referredById])
+}
+
+model Wallet {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceCents  Int      @default(0)
+  pendingCents  Int      @default(0)
+  currency      String   @default("EUR")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  ledgerEntries LedgerEntry[]
+}
+
+model LedgerEntry {
+  id           String     @id @default(cuid())
+  walletId     String
+  wallet       Wallet     @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  type         LedgerType
+  amountCents  Int
+  reason       String
+  campaignId   String?
+  campaign     Campaign?  @relation(fields: [campaignId], references: [id])
+  withdrawalId String?
+  withdrawal   Withdrawal? @relation(fields: [withdrawalId], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@index([walletId, createdAt])
+}
+
+// ============================================================
+// Publishers (placements)
+// ============================================================
+
+model Placement {
+  id     String          @id @default(cuid())
+  userId String
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name     String
+  type     PlacementType
+  category String?
+  status   PlacementStatus @default(PENDING)
+
+  apiKeyPrefix     String  @unique
+  apiKeyHash       String  @unique
+  webhookUrl       String?
+  webhookSecretEnc String?
+
+  metadata    Json?
+  countryCode String?
+  language    String?  @default("fr")
+  lastSeenAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaignPlacements CampaignPlacement[]
+  impressions        Impression[]
+  clicks             Click[]
+  boostProfile       BoostProfile?
+  boostHistory       BoostHistory[]
+
+  @@index([userId])
+  @@index([type, status])
+}
+
+// ============================================================
+// Campaigns
+// ============================================================
+
+model Campaign {
+  id           String         @id @default(cuid())
+  advertiserId String
+  advertiser   User           @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  name             String
+  type             CampaignType
+  status           CampaignStatus @default(DRAFT)
+  rejectionReason  String?
+
+  headline  String?
+  body      String?
+  ctaText   String?
+  targetUrl String
+  linkCode  String  @unique
+
+  bidModel       BidModel @default(CPM)
+  bidAmountCents Int
+  budgetCents    Int
+  spentCents     Int      @default(0)
+  dailyCapCents  Int?
+
+  targetPlatformTypes PlacementType[]
+  targetCategories    String[]
+  targetCountries     String[]
+  frequencyCapPerUser Int?            @default(3)
+
+  startAt DateTime?
+  endAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creatives          CampaignCreative[]
+  campaignPlacements CampaignPlacement[]
+  impressions        Impression[]
+  clicks             Click[]
+  purchases          Purchase[]
+  ledgerEntries      LedgerEntry[]
+
+  @@index([advertiserId])
+  @@index([status])
+}
+
+model CampaignCreative {
+  id         String       @id @default(cuid())
+  campaignId String
+  campaign   Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  format     CampaignType
+  assetUrl   String?
+  textContent String?
+  locale     String       @default("fr")
+  createdAt  DateTime     @default(now())
+
+  @@index([campaignId])
+}
+
+model CampaignPlacement {
+  id          String                   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign                 @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  placementId String
+  placement   Placement                @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  status      CampaignPlacementStatus  @default(ACTIVE)
+  joinedAt    DateTime                 @default(now())
+
+  @@unique([campaignId, placementId])
+  @@index([placementId])
+}
+
+model Impression {
+  id            String   @id @default(cuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  placementId   String
+  placement     Placement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  ref           String
+  costCents     Int
+  suspectFraud  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([campaignId, placementId, createdAt])
+  @@index([placementId, ref, createdAt])
+}
+
+model Click {
+  id           String     @id @default(cuid())
+  campaignId   String
+  campaign     Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  placementId  String?
+  placement    Placement? @relation(fields: [placementId], references: [id])
+  ipHash       String
+  userAgent    String?
+  costCents    Int
+  suspectFraud Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([ipHash, campaignId, createdAt])
+}
+
+// ============================================================
+// Boost (reward multiplier system)
+// ============================================================
+
+model BoostProfile {
+  id            String    @id @default(cuid())
+  placementId   String    @unique
+  placement     Placement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  multiplier    Float     @default(1.0)
+  ctrScore      Float     @default(0)
+  uptimeScore   Float     @default(0)
+  volumeTier    String    @default("bronze")
+  referralScore Float     @default(0)
+  streakDays    Int       @default(0)
+  updatedAt     DateTime  @updatedAt
+}
+
+model BoostHistory {
+  id          String    @id @default(cuid())
+  placementId String
+  placement   Placement @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  multiplier  Float
+  breakdown   Json
+  computedAt  DateTime  @default(now())
+
+  @@index([placementId, computedAt])
+}
+
+// ============================================================
+// Affiliation
+// ============================================================
+
+model AffiliateCommission {
+  id             String   @id @default(cuid())
+  referrerId     String
+  referrer       User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUserId String
+  referredUser   User     @relation("ReferredUser", fields: [referredUserId], references: [id], onDelete: Cascade)
+  sourceType     String
+  amountCents    Int
+  createdAt      DateTime @default(now())
+
+  @@index([referrerId, createdAt])
+}
+
+// ============================================================
+// Money movement
+// ============================================================
+
+model Withdrawal {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountCents    Int
+  method         WithdrawalMethod
+  destinationEnc String
+  destinationHint String?
+  status         WithdrawalStatus  @default(PENDING)
+  adminNote      String?
+  requestedAt    DateTime          @default(now())
+  processedAt    DateTime?
+
+  ledgerEntries LedgerEntry[]
+
+  @@index([userId, status])
+}
+
+model Purchase {
+  id                     String         @id @default(cuid())
+  advertiserId           String
+  advertiser             User           @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  campaignId             String?
+  campaign               Campaign?      @relation(fields: [campaignId], references: [id])
+  amountCents            Int
+  status                 PurchaseStatus @default(PENDING)
+  stripeSessionId        String?        @unique
+  stripePaymentIntentId  String?        @unique
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  @@index([advertiserId])
+}
+
+// ============================================================
+// Platform utilities
+// ============================================================
+
+model Notification {
+  id        String             @id @default(cuid())
+  userId    String?
+  user      User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level     NotificationLevel  @default(INFO)
+  message   String
+  read      Boolean            @default(false)
+  createdAt DateTime           @default(now())
+
+  @@index([userId, read])
+}
+
+model RateLimit {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+}
+
+model FeatureFlag {
+  id             String  @id @default(cuid())
+  key            String  @unique
+  enabled        Boolean @default(false)
+  rolloutPercent Int     @default(0)
+  description    String?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("Actor", fields: [actorId], references: [id])
+  action     String
+  targetType String?
+  targetId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+}
