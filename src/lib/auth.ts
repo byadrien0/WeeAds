@@ -6,7 +6,8 @@ import TwitchProvider from 'next-auth/providers/twitch'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit } from '@/lib/rate-limit'
-import { generateReferralCode } from '@/lib/crypto'
+import { generateReferralCode, decryptSecret } from '@/lib/crypto'
+import { verifyTotp } from '@/lib/totp'
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -14,6 +15,7 @@ const providers: NextAuthOptions['providers'] = [
     credentials: {
       email: { label: 'Email', type: 'email' },
       password: { label: 'Mot de passe', type: 'password' },
+      totp: { label: 'Code 2FA', type: 'text' },
     },
     async authorize(credentials) {
       if (!credentials?.email || !credentials?.password) return null
@@ -31,6 +33,13 @@ const providers: NextAuthOptions['providers'] = [
 
       const valid = await bcrypt.compare(credentials.password, user.passwordHash)
       if (!valid) return null
+
+      // Double authentification : exigée si activée sur le compte.
+      if (user.totpEnabled && user.totpSecretEnc) {
+        if (!credentials.totp) throw new Error('TOTP_REQUIRED')
+        const secret = decryptSecret(user.totpSecretEnc)
+        if (!verifyTotp(credentials.totp.trim(), secret)) throw new Error('TOTP_INVALID')
+      }
 
       return {
         id: user.id,

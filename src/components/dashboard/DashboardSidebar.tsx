@@ -6,9 +6,9 @@ import {
   LayoutDashboard,
   Gamepad2,
   Store,
-  Megaphone,
   Wallet,
   TrendingUp,
+  BarChart3,
   Users,
   Code2,
   Bell,
@@ -16,12 +16,13 @@ import {
   ShieldCheck,
   Zap,
 } from 'lucide-react'
+import { SpaceSwitcher } from '@/components/dashboard/SpaceSwitcher'
 
 const nav = [
   { href: '/dashboard', label: "Vue d'ensemble", icon: LayoutDashboard },
   { href: '/dashboard/placements', label: 'Mes placements', icon: Gamepad2 },
   { href: '/dashboard/marketplace', label: 'Marketplace', icon: Store },
-  { href: '/dashboard/campagnes', label: 'Mes campagnes', icon: Megaphone },
+  { href: '/dashboard/rapports', label: 'Rapports', icon: BarChart3 },
   { href: '/dashboard/portefeuille', label: 'Portefeuille', icon: Wallet },
   { href: '/dashboard/boost', label: 'Boost', icon: TrendingUp },
   { href: '/dashboard/affiliation', label: 'Affiliation', icon: Users },
@@ -41,6 +42,8 @@ export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
         </span>
         Adnow
       </Link>
+
+      <SpaceSwitcher current="publisher" />
 
       <nav className="flex-1 space-y-1">
         {nav.map((item) => {

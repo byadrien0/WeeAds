@@ -50,14 +50,14 @@ export default async function DashboardOverviewPage() {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <span className="section-title">Annonceur</span>
-            <Link href="/dashboard/campagnes" className="text-xs text-[var(--brand)]">
+            <Link href="/advertiser/campagnes" className="text-xs text-[var(--brand)]">
               Voir tout <ArrowRight size={12} className="inline" />
             </Link>
           </div>
           <p className="mt-2 text-sm text-muted">
             Lance une campagne texte, bannière, vidéo ou offre récompensée, ciblée par plateforme et pays.
           </p>
-          <Link href="/dashboard/campagnes/nouvelle" className="btn btn-secondary mt-4">
+          <Link href="/advertiser/campagnes/nouvelle" className="btn btn-secondary mt-4">
             Créer une campagne
           </Link>
         </div>

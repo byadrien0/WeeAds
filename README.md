@@ -44,10 +44,17 @@ Comptes créés par `db:seed` :
 > Si Docker n'est pas disponible, pointe `DATABASE_URL` dans `.env.local` vers n'importe quelle instance
 > PostgreSQL accessible (Railway, Supabase, Neon…), puis lance `npm run db:push`.
 
-## Recalcul du boost et des commissions d'affiliation
+## Jobs planifiés (CRON_SECRET requis, header `x-cron-secret`)
 
-Ces jobs ne tournent pas automatiquement — ils sont exposés en routes protégées par `CRON_SECRET`, à appeler
-depuis un scheduler externe (cron Railway, GitHub Actions…) :
+Ces jobs ne tournent pas automatiquement — routes POST protégées, à appeler depuis un scheduler
+externe (cron Railway, GitHub Actions…) :
+
+| Route | Fréquence conseillée | Rôle |
+|---|---|---|
+| `/api/cron/stats` | Toutes les heures | Agrégats `DailyStat` (rapports & dashboards) |
+| `/api/cron/boost` | Chaque nuit | Recalcul des multiplicateurs de boost |
+| `/api/cron/commissions` | Chaque nuit | Commissions d'affiliation |
+| `/api/cron/fraud` | Chaque nuit | Libération des quarantaines + scan anomalies CTR |
 
 ```bash
 CRON_SECRET=xxx BASE_URL=https://adnow.online node scripts/recompute-boost.js

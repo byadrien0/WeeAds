@@ -38,6 +38,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Retrait minimum : 10 €' }, { status: 400 })
   }
 
+  // Portes de conformité : email vérifié toujours ; KYC dès que le cumul
+  // (retraits passés + demande) dépasse 100 €.
+  const user = await prisma.user.findUnique({ where: { id: session.user.id } })
+  if (!user?.emailVerified) {
+    return NextResponse.json(
+      { error: 'Vérifie ton adresse email avant de demander un retrait (Paramètres).', code: 'EMAIL_NOT_VERIFIED' },
+      { status: 403 }
+    )
+  }
+  const KYC_FREE_ALLOWANCE_CENTS = 10000
+  if (user.kycStatus !== 'VERIFIED') {
+    const lifetime = await prisma.withdrawal.aggregate({
+      where: { userId: user.id, status: { in: ['PENDING', 'APPROVED', 'PAID'] } },
+      _sum: { amountCents: true },
+    })
+    if ((lifetime._sum.amountCents ?? 0) + parsed.data.amountCents > KYC_FREE_ALLOWANCE_CENTS) {
+      return NextResponse.json(
+        {
+          error: 'Vérification d\'identité requise au-delà de 100 € de retraits cumulés (Paramètres → Identité).',
+          code: 'KYC_REQUIRED',
+        },
+        { status: 403 }
+      )
+    }
+  }
+
   const wallet = await prisma.wallet.findUnique({ where: { userId: session.user.id } })
   if (!wallet || wallet.balanceCents < parsed.data.amountCents) {
     return NextResponse.json({ error: 'Solde insuffisant.' }, { status: 400 })

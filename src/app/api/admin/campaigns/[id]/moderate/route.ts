@@ -55,11 +55,38 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const purchase = await prisma.purchase.findFirst({ where: { campaignId: campaign.id, status: 'PAID' } })
     if (purchase?.stripePaymentIntentId) {
+      // Flux historique : campagne payée directement via Stripe → remboursement Stripe.
       try {
         await getStripe().refunds.create({ payment_intent: purchase.stripePaymentIntentId })
         await prisma.purchase.update({ where: { id: purchase.id }, data: { status: 'REFUNDED' } })
       } catch {
         // Refund failures are surfaced via Stripe dashboard; do not block moderation.
+      }
+    } else {
+      // Flux portefeuille unifié : le budget réservé retourne sur le wallet de l'annonceur.
+      const reserved = await prisma.ledgerEntry.findFirst({
+        where: { campaignId: campaign.id, type: 'CAMPAIGN_SPEND' },
+      })
+      const alreadyRefunded = await prisma.ledgerEntry.findFirst({
+        where: { campaignId: campaign.id, type: 'CAMPAIGN_REFUND' },
+      })
+      if (reserved && !alreadyRefunded) {
+        const refundCents = Math.abs(reserved.amountCents)
+        await prisma.$transaction([
+          prisma.wallet.update({
+            where: { id: reserved.walletId },
+            data: { balanceCents: { increment: refundCents } },
+          }),
+          prisma.ledgerEntry.create({
+            data: {
+              walletId: reserved.walletId,
+              type: 'CAMPAIGN_REFUND',
+              amountCents: refundCents,
+              reason: `Remboursement — campagne « ${campaign.name} » refusée`,
+              campaignId: campaign.id,
+            },
+          }),
+        ])
       }
     }
 

@@ -3,9 +3,48 @@ import { requireUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { StatCard } from '@/components/dashboard/StatCard'
 import { RegenerateKeyButton } from '@/components/dashboard/RegenerateKeyButton'
+import { LiveIntegrationTest } from '@/components/dashboard/LiveIntegrationTest'
 import { PLATFORM_LABELS } from '@/lib/platforms'
 import { Eye, MousePointerClick, TrendingUp } from 'lucide-react'
 import { formatCompactNumber } from '@/lib/money'
+
+const INTEGRATION_SNIPPETS: Record<string, { label: string; code: (baseUrl: string) => string }> = {
+  GAME_SERVER: {
+    label: 'Plugin serveur (config.yml)',
+    code: (baseUrl) => `# Plugin Adnow — config.yml
+api-url: ${baseUrl}/api/v1
+api-key: <TA_CLE_API>
+poll-interval-seconds: 60`,
+  },
+  DISCORD: {
+    label: 'Bot Discord (variables d’environnement)',
+    code: (baseUrl) => `ADNOW_API_URL=${baseUrl}/api/v1
+ADNOW_API_KEY=<TA_CLE_API>`,
+  },
+  WEBSITE: {
+    label: 'Snippet JavaScript (avant </body>)',
+    code: (baseUrl) => `<script>
+  fetch('${baseUrl}/api/v1/ping', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer <TA_CLE_API>', 'Content-Type': 'application/json' },
+    body: '{}'
+  })
+</script>`,
+  },
+  APP: {
+    label: 'API REST (heartbeat)',
+    code: (baseUrl) => `POST ${baseUrl}/api/v1/ping
+Authorization: Bearer <TA_CLE_API>
+Content-Type: application/json
+
+{}`,
+  },
+  OTHER: {
+    label: 'API REST (heartbeat)',
+    code: (baseUrl) => `POST ${baseUrl}/api/v1/ping
+Authorization: Bearer <TA_CLE_API>`,
+  },
+}
 
 export default async function PlacementDetailPage({ params }: { params: { id: string } }) {
   const user = await requireUser()
@@ -33,6 +72,11 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         </p>
       </div>
 
+      <LiveIntegrationTest
+        placementId={placement.id}
+        initialLastSeenAt={placement.lastSeenAt ? placement.lastSeenAt.toISOString() : null}
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Impressions" value={formatCompactNumber(impressions)} icon={Eye} />
         <StatCard label="Clics" value={formatCompactNumber(clicks)} icon={MousePointerClick} />
@@ -47,6 +91,17 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         <div className="mt-4">
           <RegenerateKeyButton placementId={placement.id} />
         </div>
+      </div>
+
+      <div className="card p-6">
+        <span className="section-title">Brancher l&apos;intégration — {INTEGRATION_SNIPPETS[placement.type]?.label}</span>
+        <pre className="mt-3 overflow-x-auto rounded-control border border-[var(--border)] bg-[var(--control-hover)] p-4 text-xs leading-relaxed">
+          <code>{INTEGRATION_SNIPPETS[placement.type]?.code(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001')}</code>
+        </pre>
+        <p className="mt-2 text-xs text-subtle">
+          Remplace <code>&lt;TA_CLE_API&gt;</code> par la clé complète affichée à la création (préfixe {placement.apiKeyPrefix}…). Le
+          guide détaillé par plateforme est dans la <a href="/developpeurs" className="underline">documentation développeurs</a>.
+        </p>
       </div>
 
       <div className="card p-6">

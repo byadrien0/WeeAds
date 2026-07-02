@@ -61,6 +61,27 @@ export const createCampaignSchema = z.object({
   endAt: z.string().datetime().optional().nullable(),
 })
 
+export const walletTopupSchema = z.object({
+  amountCents: z
+    .number()
+    .int()
+    .min(500, 'Dépôt minimum : 5 €')
+    .max(5_000_000, 'Dépôt maximum : 50 000 € — contacte-nous pour un montant supérieur'),
+})
+
+export const totpCodeSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, 'Code à 6 chiffres requis'),
+})
+
+export const kycSubmitSchema = z.object({
+  fullName: z.string().trim().min(3).max(120),
+  birthDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide (AAAA-MM-JJ)'),
+  country: z.string().trim().length(2, 'Code pays ISO à 2 lettres'),
+  address: z.string().trim().min(5).max(300),
+  documentType: z.enum(['ID_CARD', 'PASSPORT', 'DRIVING_LICENSE']),
+  documentNumber: z.string().trim().min(4).max(60),
+})
+
 export const withdrawalMethodEnum = z.enum(['STRIPE_CONNECT', 'PAYPAL', 'BANK_TRANSFER', 'CRYPTO'])
 
 export const createWithdrawalSchema = z.object({
@@ -86,5 +107,5 @@ export const apiImpressionSchema = z.object({
       })
     )
     .min(1)
-    .max(200),
+    .max(500),
 })

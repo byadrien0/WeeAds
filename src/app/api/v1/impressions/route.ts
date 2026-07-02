@@ -3,7 +3,20 @@ import { prisma } from '@/lib/prisma'
 import { authenticatePlacement } from '@/lib/api-auth'
 import { apiImpressionSchema } from '@/lib/validation'
 import { computeCpmImpressionCostCents, computePublisherEarningCents } from '@/lib/revenue'
+import {
+  recordFraudSignal,
+  isQuarantined,
+  QUARANTINE_DAYS,
+  BATCH_REF_VELOCITY_LIMIT,
+  DAILY_REF_VELOCITY_LIMIT,
+} from '@/lib/fraud'
 
+/**
+ * Ingestion des impressions — batch jusqu'à 500 événements par appel.
+ * Optimisé : 4 requêtes de préchargement + createMany, au lieu de 3 requêtes
+ * par événement. Garde-budget par campagne, capping de fréquence par ref,
+ * signaux de fraude et quarantaine des gains suspects.
+ */
 export async function POST(req: NextRequest) {
   const auth = await authenticatePlacement(req)
   if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status })
@@ -16,55 +29,90 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Payload invalide' }, { status: 400 })
   }
 
-  const campaignIds = Array.from(new Set(parsed.data.events.map((e) => e.campaignId)))
+  const events = parsed.data.events
+  const campaignIds = Array.from(new Set(events.map((e) => e.campaignId)))
+  const startOfDay = new Date()
+  startOfDay.setHours(0, 0, 0, 0)
 
-  const [campaigns, wallet, boostProfile] = await Promise.all([
+  const [campaigns, joins, todayCounts, wallet, boostProfile, quarantined] = await Promise.all([
     prisma.campaign.findMany({ where: { id: { in: campaignIds }, status: 'ACTIVE' } }),
+    prisma.campaignPlacement.findMany({
+      where: { placementId: placement.id, campaignId: { in: campaignIds }, status: 'ACTIVE' },
+    }),
+    prisma.impression.groupBy({
+      by: ['campaignId', 'ref'],
+      where: { placementId: placement.id, campaignId: { in: campaignIds }, createdAt: { gte: startOfDay } },
+      _count: { id: true },
+    }),
     prisma.wallet.findUnique({ where: { userId: placement.userId } }),
     prisma.boostProfile.findUnique({ where: { placementId: placement.id } }),
+    isQuarantined(placement.id),
   ])
+
   const campaignsById = new Map(campaigns.map((c) => [c.id, c]))
+  const joinedIds = new Set(joins.map((j) => j.campaignId))
   const boostMultiplier = boostProfile?.multiplier ?? 1
+
+  // Compteurs du jour par (campagne, ref) — préchargés puis incrémentés en mémoire.
+  const refCounts = new Map<string, number>()
+  for (const row of todayCounts) refCounts.set(`${row.campaignId}:${row.ref}`, row._count.id)
+
+  // Budget restant par campagne, décrémenté au fil du batch.
+  const remainingBudget = new Map<string, number>()
+  for (const c of campaigns) remainingBudget.set(c.id, Math.max(0, c.budgetCents - c.spentCents))
+
+  const batchRefTotals = new Map<string, number>()
+  const rows: {
+    campaignId: string
+    placementId: string
+    ref: string
+    costCents: number
+    suspectFraud: boolean
+  }[] = []
 
   let accepted = 0
   let rejected = 0
   let totalEarningCents = 0
   const campaignSpend = new Map<string, number>()
+  const exhausted = new Set<string>()
 
-  const startOfDay = new Date()
-  startOfDay.setHours(0, 0, 0, 0)
-
-  for (const event of parsed.data.events) {
+  for (const event of events) {
     const campaign = campaignsById.get(event.campaignId)
-    if (!campaign) {
+    if (!campaign || !joinedIds.has(event.campaignId)) {
       rejected++
       continue
     }
 
-    const joined = await prisma.campaignPlacement.findUnique({
-      where: { campaignId_placementId: { campaignId: campaign.id, placementId: placement.id } },
-    })
-    if (!joined || joined.status !== 'ACTIVE') {
-      rejected++
-      continue
-    }
+    const refKey = `${campaign.id}:${event.ref}`
+    const todayCount = refCounts.get(refKey) ?? 0
+    refCounts.set(refKey, todayCount + 1)
+    batchRefTotals.set(event.ref, (batchRefTotals.get(event.ref) ?? 0) + 1)
 
-    const todayCount = await prisma.impression.count({
-      where: { campaignId: campaign.id, placementId: placement.id, ref: event.ref, createdAt: { gte: startOfDay } },
-    })
     const cap = campaign.frequencyCapPerUser ?? 3
-    const suspectFraud = todayCount >= cap
+    const overFrequencyCap = todayCount >= cap
+    const overDailyVelocity = todayCount >= DAILY_REF_VELOCITY_LIMIT
+    const suspectFraud = overFrequencyCap || overDailyVelocity
 
-    const costCents = campaign.bidModel === 'CPM' && !suspectFraud ? computeCpmImpressionCostCents(campaign.bidAmountCents) : 0
+    let costCents = 0
+    if (!suspectFraud && campaign.bidModel === 'CPM') {
+      const raw = computeCpmImpressionCostCents(campaign.bidAmountCents)
+      const budgetLeft = remainingBudget.get(campaign.id) ?? 0
+      costCents = Math.min(Math.round(raw), budgetLeft)
+      if (costCents <= 0) {
+        exhausted.add(campaign.id)
+        rejected++
+        continue
+      }
+      remainingBudget.set(campaign.id, budgetLeft - costCents)
+      if (budgetLeft - costCents <= 0) exhausted.add(campaign.id)
+    }
 
-    await prisma.impression.create({
-      data: {
-        campaignId: campaign.id,
-        placementId: placement.id,
-        ref: event.ref,
-        costCents: Math.round(costCents),
-        suspectFraud,
-      },
+    rows.push({
+      campaignId: campaign.id,
+      placementId: placement.id,
+      ref: event.ref,
+      costCents,
+      suspectFraud,
     })
 
     if (!suspectFraud && costCents > 0) {
@@ -75,25 +123,60 @@ export async function POST(req: NextRequest) {
     accepted++
   }
 
-  await Promise.all(
-    Array.from(campaignSpend.entries()).map(([campaignId, spend]) =>
-      prisma.campaign.update({ where: { id: campaignId }, data: { spentCents: { increment: Math.round(spend) } } })
-    )
-  )
-
-  if (wallet && totalEarningCents > 0) {
-    await prisma.$transaction([
-      prisma.wallet.update({ where: { id: wallet.id }, data: { balanceCents: { increment: totalEarningCents } } }),
-      prisma.ledgerEntry.create({
-        data: {
-          walletId: wallet.id,
-          type: 'EARNING',
-          amountCents: totalEarningCents,
-          reason: `Impressions — ${placement.name}`,
-        },
-      }),
-    ])
+  if (rows.length > 0) {
+    await prisma.impression.createMany({ data: rows })
   }
 
-  return NextResponse.json({ accepted, rejected })
+  // Signal de vélocité : une même ref matraquée dans un seul batch.
+  const worstRef = Array.from(batchRefTotals.entries()).sort((a, b) => b[1] - a[1])[0]
+  if (worstRef && worstRef[1] > BATCH_REF_VELOCITY_LIMIT) {
+    await recordFraudSignal(placement.id, 'ref_velocity', 'HIGH', { ref: worstRef[0], count: worstRef[1] })
+  }
+
+  // Dépense annonceur + clôture des campagnes au budget épuisé.
+  await Promise.all(
+    Array.from(campaignSpend.entries()).map(([campaignId, spend]) =>
+      prisma.campaign.update({ where: { id: campaignId }, data: { spentCents: { increment: spend } } })
+    )
+  )
+  if (exhausted.size > 0) {
+    await prisma.campaign.updateMany({
+      where: { id: { in: Array.from(exhausted) }, status: 'ACTIVE' },
+      data: { status: 'COMPLETED' },
+    })
+  }
+
+  // Crédit éditeur — en quarantaine (pendingCents + held) si le placement est signalé.
+  if (wallet && totalEarningCents > 0) {
+    if (quarantined) {
+      const heldUntil = new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000)
+      await prisma.$transaction([
+        prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { increment: totalEarningCents } } }),
+        prisma.ledgerEntry.create({
+          data: {
+            walletId: wallet.id,
+            type: 'EARNING',
+            amountCents: totalEarningCents,
+            reason: `Impressions — ${placement.name} (vérification en cours)`,
+            held: true,
+            heldUntil,
+          },
+        }),
+      ])
+    } else {
+      await prisma.$transaction([
+        prisma.wallet.update({ where: { id: wallet.id }, data: { balanceCents: { increment: totalEarningCents } } }),
+        prisma.ledgerEntry.create({
+          data: {
+            walletId: wallet.id,
+            type: 'EARNING',
+            amountCents: totalEarningCents,
+            reason: `Impressions — ${placement.name}`,
+          },
+        }),
+      ])
+    }
+  }
+
+  return NextResponse.json({ accepted, rejected, quarantined })
 }

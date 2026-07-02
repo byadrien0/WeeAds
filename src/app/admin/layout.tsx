@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { LayoutDashboard, Megaphone, Users, Gamepad2, Banknote, ScrollText, Flag, Zap } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Users, Gamepad2, Banknote, ScrollText, Flag, Zap, ShieldAlert } from 'lucide-react'
 import { requireStaff } from '@/lib/session'
 
 const nav = [
@@ -8,6 +8,7 @@ const nav = [
   { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
   { href: '/admin/placements', label: 'Placements', icon: Gamepad2 },
   { href: '/admin/retraits', label: 'Retraits', icon: Banknote },
+  { href: '/admin/fraude', label: 'Anti-fraude', icon: ShieldAlert },
   { href: '/admin/audit', label: 'Journal d\'audit', icon: ScrollText },
   { href: '/admin/feature-flags', label: 'Feature flags', icon: Flag },
 ]

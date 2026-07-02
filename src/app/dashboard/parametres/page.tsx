@@ -1,11 +1,25 @@
 import { requireUser } from '@/lib/session'
+import { prisma } from '@/lib/prisma'
+import { EmailVerificationCard, TwoFactorCard, KycCard } from '@/components/dashboard/SecuritySettings'
 
-export default async function SettingsPage() {
-  const user = await requireUser()
+export default async function SettingsPage({ searchParams }: { searchParams: { email?: string } }) {
+  const sessionUser = await requireUser()
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: sessionUser.id } })
 
   return (
     <div className="max-w-lg space-y-6">
       <h1 className="page-heading-title text-2xl">Paramètres</h1>
+
+      {searchParams.email === 'verifie' && (
+        <div className="rounded-control border border-[var(--success-border)] bg-[var(--success-bg)] p-4 text-sm text-[var(--success-ink)]">
+          Adresse email vérifiée — retraits et campagnes débloqués.
+        </div>
+      )}
+      {(searchParams.email === 'expire' || searchParams.email === 'invalide') && (
+        <div className="rounded-control border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-ink)]">
+          Lien de vérification {searchParams.email === 'expire' ? 'expiré' : 'invalide'} — renvoie un email ci-dessous.
+        </div>
+      )}
 
       <div className="card p-6">
         <span className="section-title">Profil</span>
@@ -29,18 +43,22 @@ export default async function SettingsPage() {
         </div>
       </div>
 
+      <EmailVerificationCard verified={Boolean(user.emailVerified)} />
+      <TwoFactorCard enabled={user.totpEnabled} />
+      <KycCard status={user.kycStatus} note={user.kycNote} />
+
       <div className="card p-6">
         <span className="section-title">Confidentialité & légal</span>
         <p className="mt-2 text-sm text-muted">
           Consulte nos{' '}
-          <a href="/legal/confidentialite" className="text-[var(--brand)] underline">
+          <a href="/legal/confidentialite" className="text-[var(--mint-strong)] underline">
             engagements RGPD
           </a>{' '}
           ou nos{' '}
-          <a href="/legal/cgu" className="text-[var(--brand)] underline">
-            conditions d'utilisation
+          <a href="/legal/cgu" className="text-[var(--mint-strong)] underline">
+            conditions d&apos;utilisation
           </a>
-          .
+          . Pour exporter ou supprimer tes données : <a href="mailto:legal@adnow.online" className="underline">legal@adnow.online</a>.
         </p>
       </div>
     </div>

@@ -327,15 +327,16 @@ annonceur »), même compte, deux navigations dédiées :
 ## 8. Feuille de route priorisée
 
 ### Phase 1 — Fondations (0–30 j) : tout 🔴 qui débloque la confiance et la rétention
-1. Wallet annonceur unifié + `/advertiser/facturation` (fusion `Purchase`)
-2. Split espaces éditeur/annonceur + switcher
-3. Batch impressions + table `DailyStat` + cache serving
-4. Wizard placement live-test
-5. Wizard campagne v2 (préviews, multi-créas, ciblage géo/horaires/capping)
-6. 2FA + KYC retraits + vérification email bloquante
-7. Pages `/contact` + `/faq` *(créées avec cet audit)*
-8. Anti-fraude v1 (signaux + quarantaine)
-9. Rapports + exports CSV (les deux espaces)
+> ✅ **Phase 1 livrée intégralement le 2 juillet 2026.**
+1. ✅ Wallet annonceur unifié + `/advertiser/facturation` (fusion `Purchase`)
+2. ✅ Split espaces éditeur/annonceur + switcher
+3. ✅ Batch impressions (500/appel) + table `DailyStat` + cache serving 60 s
+4. ✅ Wizard placement live-test (attente du premier ping en temps réel)
+5. ✅ Wizard campagne v2 (préviews Minecraft/Discord/web, ciblage géo/horaires/capping/plafond journalier)
+6. ✅ 2FA TOTP + KYC retraits (>100 € cumulés) + vérification email bloquante
+7. ✅ Pages `/contact` + `/faq`
+8. ✅ Anti-fraude v1 (signaux vélocité + anomalie CTR, quarantaine 7 j, panel `/admin/fraude`)
+9. ✅ Rapports + exports CSV (les deux espaces)
 
 ### Phase 2 — Différenciation (30–90 j)
 Auto-fill éditeur · A/B créas · formats native/interstitiel/rewarded video · SDK JS v2 +

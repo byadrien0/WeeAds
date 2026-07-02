@@ -42,6 +42,13 @@ const nextConfig = {
       },
     ]
   },
+  async redirects() {
+    return [
+      // Les campagnes vivent désormais dans l'espace annonceur dédié.
+      { source: '/dashboard/campagnes', destination: '/advertiser/campagnes', permanent: true },
+      { source: '/dashboard/campagnes/:path*', destination: '/advertiser/campagnes/:path*', permanent: true },
+    ]
+  },
 }
 
 export default nextConfig

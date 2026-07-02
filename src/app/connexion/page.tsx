@@ -24,16 +24,28 @@ function ConnexionForm() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [totp, setTotp] = useState('')
+  const [totpRequired, setTotpRequired] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setLoading(true)
 
-    const res = await signIn('credentials', { email, password, redirect: false })
+    const res = await signIn('credentials', { email, password, totp: totp || undefined, redirect: false })
 
     setLoading(false)
     if (res?.error) {
+      if (res.error === 'TOTP_REQUIRED') {
+        setTotpRequired(true)
+        setError(null)
+        return
+      }
+      if (res.error === 'TOTP_INVALID') {
+        setTotpRequired(true)
+        setError('Code 2FA invalide.')
+        return
+      }
       setError('Email ou mot de passe incorrect.')
       return
     }
@@ -82,6 +94,23 @@ function ConnexionForm() {
                 autoComplete="current-password"
               />
             </div>
+
+            {totpRequired && (
+              <div>
+                <label className="label">Code de double authentification</label>
+                <input
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  className="input text-center font-mono tracking-widest"
+                  value={totp}
+                  onChange={(e) => setTotp(e.target.value.replace(/\D/g, ''))}
+                  placeholder="000000"
+                  autoFocus
+                />
+                <p className="mt-1 text-xs text-subtle">Entre le code à 6 chiffres de ton app d&apos;authentification.</p>
+              </div>
+            )}
 
             {error && <p className="text-sm text-[var(--danger-ink)]">{error}</p>}
 

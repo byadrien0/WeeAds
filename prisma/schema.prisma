@@ -69,6 +69,20 @@ enum LedgerType {
   REFERRAL_COMMISSION
   CAMPAIGN_SPEND
   CAMPAIGN_REFUND
+  DEPOSIT
+}
+
+enum KycStatus {
+  NONE
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum FraudSeverity {
+  LOW
+  MEDIUM
+  HIGH
 }
 
 enum WithdrawalMethod {
@@ -154,6 +168,14 @@ model User {
   banned        Boolean   @default(false)
   bannedReason  String?
 
+  totpSecretEnc String?
+  totpEnabled   Boolean   @default(false)
+
+  kycStatus    KycStatus @default(NONE)
+  kycDataEnc   String?
+  kycNote      String?
+  kycUpdatedAt DateTime?
+
   referralCode String  @unique
   referredById String?
   referredBy   User?   @relation("Referrals", fields: [referredById], references: [id])
@@ -202,9 +224,14 @@ model LedgerEntry {
   campaign     Campaign?  @relation(fields: [campaignId], references: [id])
   withdrawalId String?
   withdrawal   Withdrawal? @relation(fields: [withdrawalId], references: [id])
+  // Anti-fraude : gains en quarantaine (crédités sur pendingCents) jusqu'à heldUntil,
+  // puis libérés vers balanceCents par le cron fraude, sauf confiscation admin.
+  held         Boolean    @default(false)
+  heldUntil    DateTime?
   createdAt    DateTime   @default(now())
 
   @@index([walletId, createdAt])
+  @@index([held, heldUntil])
 }
 
 // ============================================================
@@ -461,6 +488,38 @@ model FeatureFlag {
   enabled        Boolean @default(false)
   rolloutPercent Int     @default(0)
   description    String?
+}
+
+// Agrégats journaliers précalculés (cron /api/cron/stats) — les dashboards et
+// rapports lisent cette table au lieu de compter les événements bruts.
+model DailyStat {
+  id            String   @id @default(cuid())
+  date          DateTime @db.Date
+  campaignId    String?
+  placementId   String?
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  spendCents    Int      @default(0)
+  earningsCents Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  @@unique([date, campaignId, placementId])
+  @@index([placementId, date])
+  @@index([campaignId, date])
+}
+
+model FraudSignal {
+  id          String        @id @default(cuid())
+  placementId String
+  type        String
+  severity    FraudSeverity
+  meta        Json?
+  resolvedAt  DateTime?
+  resolvedBy  String?
+  createdAt   DateTime      @default(now())
+
+  @@index([placementId, createdAt])
+  @@index([severity, resolvedAt])
 }
 
 model AuditLog {

@@ -35,7 +35,7 @@ export default async function CampaignsPage() {
           <h1 className="page-heading-title text-2xl">Mes campagnes</h1>
           <p className="mt-1 text-sm text-muted">Toutes tes campagnes publicitaires.</p>
         </div>
-        <Link href="/dashboard/campagnes/nouvelle" className="btn btn-primary">
+        <Link href="/advertiser/campagnes/nouvelle" className="btn btn-primary">
           <Plus size={15} /> Nouvelle campagne
         </Link>
       </div>
@@ -45,7 +45,7 @@ export default async function CampaignsPage() {
           icon={Megaphone}
           title="Aucune campagne"
           description="Crée ta première campagne pour toucher l'audience gaming d'Adnow."
-          actionHref="/dashboard/campagnes/nouvelle"
+          actionHref="/advertiser/campagnes/nouvelle"
           actionLabel="Créer une campagne"
         />
       ) : (
@@ -64,7 +64,7 @@ export default async function CampaignsPage() {
               {campaigns.map((c) => (
                 <tr key={c.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--card-hover)]">
                   <td className="p-4">
-                    <Link href={`/dashboard/campagnes/${c.id}`} className="font-medium hover:text-[var(--brand)]">
+                    <Link href={`/advertiser/campagnes/${c.id}`} className="font-medium hover:text-[var(--brand)]">
                       {c.name}
                     </Link>
                   </td>

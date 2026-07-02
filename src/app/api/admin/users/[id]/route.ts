@@ -14,7 +14,25 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (target.role === 'SUPER_ADMIN') return NextResponse.json({ error: 'Action non autorisée' }, { status: 403 })
 
   const body = await req.json().catch(() => ({}))
-  const action = body.action as 'ban' | 'unban' | 'set_role'
+  const action = body.action as 'ban' | 'unban' | 'set_role' | 'kyc_verify' | 'kyc_reject'
+
+  if (action === 'kyc_verify') {
+    const updated = await prisma.user.update({
+      where: { id: target.id },
+      data: { kycStatus: 'VERIFIED', kycNote: null, kycUpdatedAt: new Date() },
+    })
+    await writeAuditLog({ actorId: admin.id, action: 'kyc.verified', targetType: 'User', targetId: target.id })
+    return NextResponse.json({ user: { ...updated, passwordHash: undefined, kycDataEnc: undefined } })
+  }
+
+  if (action === 'kyc_reject') {
+    const updated = await prisma.user.update({
+      where: { id: target.id },
+      data: { kycStatus: 'REJECTED', kycNote: body.reason?.slice(0, 300) || null, kycUpdatedAt: new Date() },
+    })
+    await writeAuditLog({ actorId: admin.id, action: 'kyc.rejected', targetType: 'User', targetId: target.id })
+    return NextResponse.json({ user: { ...updated, passwordHash: undefined, kycDataEnc: undefined } })
+  }
 
   if (action === 'ban') {
     const updated = await prisma.user.update({ where: { id: target.id }, data: { banned: true, bannedReason: body.reason?.slice(0, 200) || null } })
