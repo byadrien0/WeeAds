@@ -1,8 +1,7 @@
 # Adnow
 
 La régie publicitaire pour serveurs de jeux, sites, applications et communautés Discord. Réécriture complète en
-**Next.js 14 / TypeScript / Prisma / PostgreSQL** de l'ancienne version PHP (conservée pour référence dans
-[`legacy-php/`](./legacy-php)).
+**Next.js 14 / TypeScript / Prisma / PostgreSQL**.
 
 ## Stack
 
@@ -61,7 +60,6 @@ src/app/            Pages (App Router) : site public, /dashboard, /admin, API ro
 src/components/      Composants (marketing, dashboard, admin)
 src/lib/             Logique métier : auth, crypto, boost, affiliate, revenue, validation…
 prisma/schema.prisma Modèle de données complet
-legacy-php/          Ancienne version PHP, conservée pour référence
 ```
 
 ## Sécurité
@@ -73,7 +71,30 @@ legacy-php/          Ancienne version PHP, conservée pour référence
 - Modération obligatoire de chaque campagne avant diffusion, remboursement Stripe automatique en cas de refus.
 - Webhooks sortants signés HMAC-SHA256.
 
-## Déploiement
+## Déploiement sur Railway
 
-Configuration Railway/Nixpacks incluse (`railway.json`, `nixpacks.toml`), sur le même modèle que le projet
-sœur LaunchAura.
+Le projet est prêt pour Railway (Nixpacks) : `railway.json` + `nixpacks.toml` + `deploy/railway-start.sh`.
+
+1. **Nouveau projet Railway** → *Deploy from GitHub repo* → sélectionner `byadrien0/Adnow`.
+2. **Ajouter un service PostgreSQL** dans le même projet Railway (bouton *+ New* → *Database* → *PostgreSQL*).
+   Railway expose sa variable `DATABASE_URL` — référence-la dans le service Adnow (*Variables* → *New Variable* →
+   *Add Reference* → choisir `DATABASE_URL` du service Postgres), ou copie sa valeur directement.
+3. **Variables d'environnement** à définir sur le service Adnow (voir `.env.example` pour la liste complète) :
+   - `DATABASE_URL` (référence au service Postgres)
+   - `NEXTAUTH_URL` et `NEXT_PUBLIC_BASE_URL` → l'URL publique Railway (ou ton domaine `adnow.online`)
+   - `NEXTAUTH_SECRET` → `openssl rand -base64 32`
+   - `ENCRYPTION_KEY` → `openssl rand -hex 32`
+   - `CRON_SECRET` → une valeur aléatoire, réutilisée pour les jobs boost/affiliation
+   - `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` (callback OAuth : `https://TON_DOMAINE/api/auth/callback/<provider>`)
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` (webhook Stripe à pointer vers `https://TON_DOMAINE/api/webhooks/stripe`)
+   - `SMTP_*` si l'envoi d'email est activé
+4. **Déploiement** : Railway détecte `nixpacks.toml`, exécute `npm ci` puis `npm run build`. Au démarrage,
+   `deploy/railway-start.sh` applique le schéma Prisma (`prisma db push`) avant de lancer `next start` — pas de
+   migration manuelle nécessaire au premier déploiement.
+5. **Domaine** : dans *Settings → Networking*, génère un domaine Railway ou attache `adnow.online` (CNAME).
+6. **Recalcul boost/affiliation** : ajoute un *Cron Job* Railway (ou GitHub Actions) qui appelle
+   `node scripts/recompute-boost.js` avec `CRON_SECRET` et `BASE_URL` définis, à la fréquence souhaitée (ex. toutes les nuits).
+
+Une fois en ligne, crée ton premier compte admin en t'inscrivant normalement puis en passant son rôle à
+`SUPER_ADMIN` directement en base (`UPDATE "User" SET role = 'SUPER_ADMIN' WHERE email = '...'`), ou via
+`npm run db:seed` pointé sur la base de prod (crée un compte `admin@adnow.online` de démonstration — à supprimer/modifier ensuite).
