@@ -14,7 +14,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "node --loader ts-node/esm prisma/seed.ts",
+    "db:seed": "tsx prisma/seed.ts",
     "local:postgres": "docker compose -f docker-compose.local.yml up -d",
     "boost:recompute": "node scripts/recompute-boost.js"
   },
