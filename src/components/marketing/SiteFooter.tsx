@@ -10,6 +10,8 @@ const columns = [
       { href: '/tarifs', label: 'Tarifs' },
       { href: '/developpeurs', label: 'API & développeurs' },
       { href: '/affiliation', label: "Programme d'affiliation" },
+      { href: '/faq', label: 'FAQ' },
+      { href: '/contact', label: 'Contact' },
     ],
   },
   {
