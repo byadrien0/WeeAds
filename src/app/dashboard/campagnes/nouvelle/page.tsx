@@ -82,7 +82,7 @@ export default function NewCampaignPage() {
 
       <div className="mt-4 flex gap-2">
         {STEPS.map((s, i) => (
-          <div key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand-gradient' : 'bg-[var(--control)]'}`} />
+          <div key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-mint-strong' : 'bg-[var(--control-hover)]'}`} />
         ))}
       </div>
       <p className="mt-2 text-xs text-subtle">

@@ -20,7 +20,7 @@ function Bar({ label, value }: { label: string; value: number }) {
         <span>{pct}%</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--control)]">
-        <div className="h-full rounded-full bg-brand-gradient" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-mint-strong" style={{ width: `${pct}%` }} />
       </div>
     </div>
   )

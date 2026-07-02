@@ -9,31 +9,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Adnow identity: electric indigo -> cyan, on a near-black canvas.
-        brand: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
+        // Adnow identity: neon mint + deep forest ink on warm white.
+        ink: '#0c110e',
+        mint: {
+          DEFAULT: '#2be4a0',
+          soft: '#d9f9ec',
+          strong: '#0ec27f',
         },
-        cyan: {
-          400: '#22d3ee',
-          500: '#06b6d4',
+        deep: {
+          DEFAULT: '#06382c',
+          hover: '#0a4b3b',
+        },
+        lilac: {
+          DEFAULT: '#b8b0f8',
+          soft: '#eceafd',
         },
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-manrope)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
-      },
-      backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #6366f1 0%, #22d3ee 100%)',
-        'brand-gradient-soft': 'linear-gradient(135deg, rgba(99,102,241,0.16) 0%, rgba(34,211,238,0.12) 100%)',
+        display: ['var(--font-display)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-up': 'fadeUp 0.6s ease-out forwards',
@@ -50,14 +44,14 @@ const config: Config = {
         },
       },
       boxShadow: {
-        card: '0 1px 3px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06)',
-        'card-md': '0 4px 20px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.07)',
-        glow: '0 0 0 1px rgba(99,102,241,0.4), 0 8px 30px rgba(99,102,241,0.25)',
+        card: '0 1px 2px rgba(12,17,14,0.05), 0 0 0 1px rgba(12,17,14,0.04)',
+        'card-md': '0 6px 24px rgba(12,17,14,0.07), 0 0 0 1px rgba(12,17,14,0.04)',
+        glow: '0 0 0 1px rgba(43,228,160,0.5), 0 8px 30px rgba(43,228,160,0.3)',
       },
       borderRadius: {
-        control: '10px',
-        card: '16px',
-        panel: '20px',
+        control: '12px',
+        card: '20px',
+        panel: '24px',
       },
     },
   },

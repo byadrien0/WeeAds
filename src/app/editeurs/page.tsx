@@ -19,10 +19,10 @@ export default function EditeursPage() {
       <main>
         <section className="border-b border-[var(--border)] py-20">
           <div className="shell">
-            <span className="badge badge-brand">
+            <span className="eyebrow">
               <Gamepad2 size={13} /> Pour les éditeurs
             </span>
-            <h1 className="page-heading-title mt-4 max-w-2xl text-4xl">
+            <h1 className="page-heading-title mt-5 max-w-2xl">
               Monétise ton serveur, ton site ou ta communauté
             </h1>
             <p className="mt-4 max-w-xl text-muted">

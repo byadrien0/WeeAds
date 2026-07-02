@@ -12,7 +12,7 @@ export default function TarifsPage() {
       <main className="py-20">
         <div className="shell">
           <div className="mx-auto max-w-xl text-center">
-            <h1 className="page-heading-title text-4xl">Simple et transparent</h1>
+            <h1 className="page-heading-title">Simple et transparent</h1>
             <p className="mt-4 text-muted">
               Pas d'abonnement, pas de frais cachés. Tu payes uniquement ce que tu diffuses, tu gagnes uniquement
               ce que tu génères.

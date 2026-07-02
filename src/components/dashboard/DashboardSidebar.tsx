@@ -36,8 +36,8 @@ export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
   return (
     <aside className="hidden border-r border-[var(--border)] bg-[var(--bg-elevated)] p-4 md:flex md:flex-col">
       <Link href="/" className="mb-6 flex items-center gap-2 px-2 font-display text-base font-extrabold">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient">
-          <Zap size={14} className="text-white" />
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
+          <Zap size={14} className="text-mint" />
         </span>
         Adnow
       </Link>

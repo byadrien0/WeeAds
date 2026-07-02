@@ -2,77 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Adnow design system — direction "clair néon".
+  Encre (presque noir vert), menthe néon, vert profond, lilas.
+  Light-first : le site public ET les dashboards partagent ces tokens.
+*/
+
 :root {
-  color-scheme: dark;
-
-  --bg: #08080b;
-  --bg-elevated: #0c0c10;
-  --surface: #111114;
-  --card: #16161b;
-  --card-hover: #1c1c22;
-
-  --text: #f8fafc;
-  --text-muted: #a1a1aa;
-  --text-subtle: #52525b;
-
-  --brand: #818cf8;
-  --brand-strong: #6366f1;
-  --brand-cyan: #22d3ee;
-  --brand-ink: #ffffff;
-
-  --border: rgba(255, 255, 255, 0.07);
-  --border-hover: rgba(255, 255, 255, 0.16);
-
-  --control: #16161b;
-  --control-hover: #1e1e26;
-
-  --radius-control: 10px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 8px 30px rgba(99, 102, 241, 0.25);
-
-  --info-bg: #111c2e;
-  --info-border: #264a77;
-  --info-ink: #bfdbfe;
-  --warning-bg: #251c0b;
-  --warning-border: #6b4814;
-  --warning-ink: #fde68a;
-  --danger-bg: #281112;
-  --danger-border: #713236;
-  --danger-ink: #fecaca;
-  --success-bg: #0f2519;
-  --success-border: #245c3b;
-  --success-ink: #bbf7d0;
-}
-
-[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f8fafc;
+  --bg: #fbfcfa;
   --bg-elevated: #ffffff;
   --surface: #ffffff;
   --card: #ffffff;
-  --card-hover: #f4f4f6;
+  --card-hover: #f4f6f2;
 
-  --text: #0f0f13;
-  --text-muted: #52525b;
-  --text-subtle: #8b8b95;
+  --text: #0c110e;
+  --text-muted: #59615c;
+  --text-subtle: #9aa39d;
 
-  --brand-ink: #ffffff;
+  /* Accents */
+  --mint: #2be4a0;
+  --mint-soft: #d9f9ec;
+  --mint-strong: #0ec27f;
+  --deep: #06382c;
+  --deep-hover: #0a4b3b;
+  --lilac: #b8b0f8;
+  --lilac-soft: #eceafd;
 
-  --border: rgba(15, 15, 19, 0.09);
-  --border-hover: rgba(15, 15, 19, 0.18);
+  --brand: #0ec27f;
+  --brand-strong: #06382c;
+  --brand-ink: #06382c;
+
+  --border: rgba(12, 17, 14, 0.1);
+  --border-hover: rgba(12, 17, 14, 0.22);
 
   --control: #ffffff;
-  --control-hover: #f4f4f6;
+  --control-hover: #f4f6f2;
 
-  --shadow-sm: 0 1px 2px rgba(15, 15, 19, 0.06), 0 0 0 1px rgba(15, 15, 19, 0.05);
-  --shadow-md: 0 4px 16px rgba(15, 15, 19, 0.08), 0 0 0 1px rgba(15, 15, 19, 0.05);
-  --shadow-lg: 0 24px 60px rgba(15, 15, 19, 0.14);
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+
+  --shadow-sm: 0 1px 2px rgba(12, 17, 14, 0.05), 0 0 0 1px rgba(12, 17, 14, 0.04);
+  --shadow-md: 0 6px 24px rgba(12, 17, 14, 0.07), 0 0 0 1px rgba(12, 17, 14, 0.04);
+  --shadow-lg: 0 28px 70px rgba(12, 17, 14, 0.13);
+  --shadow-glow: 0 0 0 1px rgba(43, 228, 160, 0.5), 0 8px 30px rgba(43, 228, 160, 0.3);
+
+  --info-bg: #e8f1fd;
+  --info-border: #b4d2f6;
+  --info-ink: #14549c;
+  --warning-bg: #fdf3dd;
+  --warning-border: #f2d391;
+  --warning-ink: #7c5410;
+  --danger-bg: #fdebeb;
+  --danger-border: #f4bebe;
+  --danger-ink: #a32626;
+  --success-bg: #ddf8ec;
+  --success-border: #9debc9;
+  --success-ink: #0b6b48;
 }
 
 * {
@@ -90,7 +78,8 @@ body {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: var(--mint);
+  color: var(--deep);
 }
 
 /* ---------- Layout primitives ---------- */
@@ -111,12 +100,13 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .card-hover:hover {
-  background: var(--card-hover);
   border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .panel {
@@ -124,6 +114,17 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-md);
+}
+
+/* Bloc contrasté vert profond (CTA, footer) */
+.block-deep {
+  background: var(--deep);
+  color: #f2faf6;
+  border-radius: var(--radius-panel);
+}
+
+.block-deep .text-muted {
+  color: rgba(242, 250, 246, 0.64);
 }
 
 /* ---------- Text tokens ---------- */
@@ -136,30 +137,72 @@ body {
   color: var(--text-subtle);
 }
 
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--deep);
+  background: var(--mint-soft);
+  border: 1px solid rgba(14, 194, 127, 0.35);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.hero-title {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-size: clamp(42px, 7vw, 84px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
 .page-heading-title {
-  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
-  font-size: clamp(26px, 3vw, 40px);
-  font-weight: 800;
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-size: clamp(30px, 4vw, 52px);
+  font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .section-title {
-  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
-  font-size: 15px;
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .metric-value {
-  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
-  font-size: 28px;
-  font-weight: 800;
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
+/* Surlignage menthe façon marqueur — la signature visuelle Adnow */
+.highlight-mint {
+  background: var(--mint);
+  color: var(--deep);
+  padding: 0 0.18em;
+  border-radius: 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.highlight-lilac {
+  background: var(--lilac);
+  color: #262158;
+  padding: 0 0.18em;
+  border-radius: 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 .text-gradient {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-cyan) 100%);
+  background: linear-gradient(120deg, var(--mint-strong) 0%, var(--deep) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -172,16 +215,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-weight: 620;
+  font-weight: 650;
   font-size: 14px;
-  border-radius: var(--radius-control);
-  padding: 10px 18px;
-  transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  border-radius: 999px;
+  padding: 10px 20px;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
   white-space: nowrap;
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 
 .btn:disabled {
@@ -191,24 +234,34 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand-strong) 0%, var(--brand-cyan) 100%);
+  background: var(--text);
   color: #ffffff;
-  box-shadow: var(--shadow-glow);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
+  background: var(--mint);
+  color: var(--deep);
+}
+
+.btn-mint {
+  background: var(--mint);
+  color: var(--deep);
+}
+
+.btn-mint:hover {
+  background: var(--text);
+  color: #ffffff;
 }
 
 .btn-secondary {
-  background: var(--control);
+  background: transparent;
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--text);
 }
 
 .btn-secondary:hover {
-  background: var(--control-hover);
-  border-color: var(--border-hover);
+  background: var(--text);
+  color: #ffffff;
 }
 
 .btn-ghost {
@@ -237,7 +290,7 @@ body {
   padding: 10px 14px;
   font-size: 14px;
   color: var(--text);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input::placeholder,
@@ -249,8 +302,8 @@ body {
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--brand);
-  background: var(--control-hover);
+  border-color: var(--mint-strong);
+  box-shadow: 0 0 0 3px rgba(43, 228, 160, 0.25);
 }
 
 .label {
@@ -299,9 +352,82 @@ body {
 }
 
 .badge-brand {
-  background: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.35);
-  color: #c7d2fe;
+  background: var(--mint-soft);
+  border-color: rgba(14, 194, 127, 0.35);
+  color: var(--deep);
+}
+
+/* ---------- Blobs organiques (site marketing) ---------- */
+
+.blob {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.blob-mint {
+  background: var(--mint);
+  border-radius: 48% 52% 60% 40% / 55% 45% 55% 45%;
+}
+
+.blob-lilac {
+  background: var(--lilac);
+  border-radius: 60% 40% 45% 55% / 50% 60% 40% 50%;
+}
+
+.blob-soft-mint {
+  background: var(--mint-soft);
+  border-radius: 52% 48% 40% 60% / 45% 55% 45% 55%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blob-float {
+    animation: blobFloat 9s ease-in-out infinite;
+  }
+
+  .blob-float-slow {
+    animation: blobFloat 14s ease-in-out infinite reverse;
+  }
+}
+
+@keyframes blobFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+/* ---------- Marquee ---------- */
+
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 48px;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }
 
 /* ---------- Dashboard shell ---------- */
@@ -337,9 +463,9 @@ body {
 }
 
 .dashboard-nav-item.active {
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--text);
-  border-left-color: var(--brand);
+  background: var(--mint-soft);
+  color: var(--deep);
+  border-left-color: var(--mint-strong);
 }
 
 /* ---------- Animations ---------- */

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Manrope } from 'next/font/google'
+import { Inter, Space_Grotesk } from 'next/font/google'
 import { CookieBanner } from '@/components/CookieBanner'
 import { SessionProviderWrapper } from '@/components/SessionProviderWrapper'
 import './globals.css'
@@ -10,9 +10,9 @@ const inter = Inter({
   display: 'swap',
 })
 
-const manrope = Manrope({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-display',
   display: 'swap',
 })
 
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="fr" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="font-sans antialiased">
         <SessionProviderWrapper>
           {children}

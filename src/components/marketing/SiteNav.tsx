@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { Zap } from 'lucide-react'
 
 const links = [
-  { href: '/annonceurs', label: 'Annonceurs' },
   { href: '/editeurs', label: 'Éditeurs' },
+  { href: '/annonceurs', label: 'Annonceurs' },
   { href: '/tarifs', label: 'Tarifs' },
   { href: '/affiliation', label: 'Affiliation' },
   { href: '/developpeurs', label: 'Développeurs' },
@@ -11,11 +11,11 @@ const links = [
 
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
       <div className="shell flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 font-display text-lg font-extrabold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gradient">
-            <Zap className="h-4.5 w-4.5 text-white" size={18} />
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-deep">
+            <Zap className="text-mint" size={17} />
           </span>
           Adnow
         </Link>
