@@ -39,6 +39,12 @@ Content-Type: application/json
 
 {}`,
   },
+  LAUNCHER: {
+    label: 'Launcher (LaunchAura)',
+    code: () => `Aucun code : connecte cette clé dans
+LaunchAura → Dashboard → Monétisation.
+La pub s'affiche à l'écran de démarrage du launcher.`,
+  },
   OTHER: {
     label: 'API REST (heartbeat)',
     code: (baseUrl) => `POST ${baseUrl}/api/v1/ping

@@ -4,8 +4,8 @@ import { Zap } from 'lucide-react'
 const links = [
   { href: '/editeurs', label: 'Éditeurs' },
   { href: '/annonceurs', label: 'Annonceurs' },
+  { href: '/plateformes', label: 'Plateformes' },
   { href: '/tarifs', label: 'Tarifs' },
-  { href: '/affiliation', label: 'Affiliation' },
   { href: '/developpeurs', label: 'Développeurs' },
 ]
 

@@ -27,7 +27,7 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 })
 
-export const placementTypeEnum = z.enum(['GAME_SERVER', 'WEBSITE', 'APP', 'DISCORD', 'OTHER'])
+export const placementTypeEnum = z.enum(['GAME_SERVER', 'WEBSITE', 'APP', 'DISCORD', 'LAUNCHER', 'OTHER'])
 
 export const createPlacementSchema = z.object({
   name: z.string().trim().min(2).max(80),
