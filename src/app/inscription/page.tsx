@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { SiteNav } from '@/components/marketing/SiteNav'
+import { AuthShell } from '@/components/marketing/AuthShell'
 import { OAuthButtons } from '@/components/OAuthButtons'
 
 export default function InscriptionPage() {
@@ -56,24 +56,30 @@ function InscriptionForm() {
   }
 
   return (
-    <>
-      <SiteNav />
-      <main className="shell flex min-h-[80vh] items-center justify-center py-16">
-        <div className="panel w-full max-w-sm p-8">
-          <h1 className="page-heading-title text-2xl">Créer un compte</h1>
-          <p className="mt-1 text-sm text-muted">Rejoins Adnow en tant qu'annonceur ou éditeur.</p>
+    <AuthShell
+      eyebrow="Nouvelle génération de régie"
+      title={<>Ton audience vaut de l&apos;argent. Encaisse-la.</>}
+      bullets={[
+        'Monétise serveurs de jeu, sites, apps et Discord',
+        'Ou lance des campagnes ciblées vers les gamers',
+        'Sans frais d’intégration, retrait dès 10 €',
+      ]}
+    >
+      <div>
+        <h1 className="page-heading-title text-3xl">Créer un compte</h1>
+        <p className="mt-1.5 text-sm text-muted">Rejoins Adnow en tant qu&apos;annonceur ou éditeur.</p>
 
-          <div className="mt-6">
-            <OAuthButtons callbackUrl="/dashboard" />
-          </div>
+        <div className="mt-7">
+          <OAuthButtons callbackUrl="/dashboard" />
+        </div>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-subtle">
-            <div className="h-px flex-1 bg-[var(--border)]" />
-            ou
-            <div className="h-px flex-1 bg-[var(--border)]" />
-          </div>
+        <div className="my-6 flex items-center gap-3 text-xs text-subtle">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          ou
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="label">Nom</label>
               <input required className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -105,31 +111,30 @@ function InscriptionForm() {
 
             {error && <p className="text-sm text-[var(--danger-ink)]">{error}</p>}
 
-            <button type="submit" disabled={loading} className="btn btn-primary w-full justify-center">
-              {loading ? 'Création…' : 'Créer mon compte'}
-            </button>
-          </form>
+          <button type="submit" disabled={loading} className="btn btn-primary w-full justify-center">
+            {loading ? 'Création…' : 'Créer mon compte'}
+          </button>
+        </form>
 
-          <p className="mt-6 text-center text-xs text-subtle">
-            En créant un compte, tu acceptes nos{' '}
-            <Link href="/legal/cgu" className="underline">
-              CGU
-            </Link>{' '}
-            et notre{' '}
-            <Link href="/legal/confidentialite" className="underline">
-              politique de confidentialité
-            </Link>
-            .
-          </p>
+        <p className="mt-6 text-center text-xs text-subtle">
+          En créant un compte, tu acceptes nos{' '}
+          <Link href="/legal/cgu" className="underline">
+            CGU
+          </Link>{' '}
+          et notre{' '}
+          <Link href="/legal/confidentialite" className="underline">
+            politique de confidentialité
+          </Link>
+          .
+        </p>
 
-          <p className="mt-4 text-center text-sm text-muted">
-            Déjà un compte ?{' '}
-            <Link href="/connexion" className="text-[var(--brand)] underline">
-              Se connecter
-            </Link>
-          </p>
-        </div>
-      </main>
-    </>
+        <p className="mt-4 text-center text-sm text-muted">
+          Déjà un compte ?{' '}
+          <Link href="/connexion" className="font-semibold text-[var(--mint-strong)] hover:underline">
+            Se connecter
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
   )
 }

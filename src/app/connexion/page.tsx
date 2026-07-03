@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { SiteNav } from '@/components/marketing/SiteNav'
+import { AuthShell } from '@/components/marketing/AuthShell'
 import { OAuthButtons } from '@/components/OAuthButtons'
 
 export default function ConnexionPage() {
@@ -54,24 +54,30 @@ function ConnexionForm() {
   }
 
   return (
-    <>
-      <SiteNav />
-      <main className="shell flex min-h-[80vh] items-center justify-center py-16">
-        <div className="panel w-full max-w-sm p-8">
-          <h1 className="page-heading-title text-2xl">Connexion</h1>
-          <p className="mt-1 text-sm text-muted">Accède à ton tableau de bord Adnow.</p>
+    <AuthShell
+      eyebrow="Content de te revoir"
+      title={<>Reprends là où tu t&apos;étais arrêté</>}
+      bullets={[
+        'Suis tes revenus et tes performances en temps réel',
+        'Gère tes placements, campagnes et retraits',
+        'Ton boost de rémunération recalculé chaque nuit',
+      ]}
+    >
+      <div>
+        <h1 className="page-heading-title text-3xl">Connexion</h1>
+        <p className="mt-1.5 text-sm text-muted">Accède à ton tableau de bord Adnow.</p>
 
-          <div className="mt-6">
-            <OAuthButtons callbackUrl={callbackUrl} />
-          </div>
+        <div className="mt-7">
+          <OAuthButtons callbackUrl={callbackUrl} />
+        </div>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-subtle">
-            <div className="h-px flex-1 bg-[var(--border)]" />
-            ou
-            <div className="h-px flex-1 bg-[var(--border)]" />
-          </div>
+        <div className="my-6 flex items-center gap-3 text-xs text-subtle">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          ou
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="label">Email</label>
               <input
@@ -114,19 +120,18 @@ function ConnexionForm() {
 
             {error && <p className="text-sm text-[var(--danger-ink)]">{error}</p>}
 
-            <button type="submit" disabled={loading} className="btn btn-primary w-full justify-center">
-              {loading ? 'Connexion…' : 'Se connecter'}
-            </button>
-          </form>
+          <button type="submit" disabled={loading} className="btn btn-primary w-full justify-center">
+            {loading ? 'Connexion…' : 'Se connecter'}
+          </button>
+        </form>
 
-          <p className="mt-6 text-center text-sm text-muted">
-            Pas encore de compte ?{' '}
-            <Link href="/inscription" className="text-[var(--brand)] underline">
-              Créer un compte
-            </Link>
-          </p>
-        </div>
-      </main>
-    </>
+        <p className="mt-6 text-center text-sm text-muted">
+          Pas encore de compte ?{' '}
+          <Link href="/inscription" className="font-semibold text-[var(--mint-strong)] hover:underline">
+            Créer un compte
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
   )
 }
