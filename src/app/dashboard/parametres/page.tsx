@@ -2,7 +2,7 @@ import { requireUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { EmailVerificationCard, TwoFactorCard, KycCard } from '@/components/dashboard/SecuritySettings'
 
-export default async function SettingsPage({ searchParams }: { searchParams: { email?: string } }) {
+export default async function SettingsPage({ searchParams }: { searchParams: { email?: string; staff2fa?: string } }) {
   const sessionUser = await requireUser()
   const user = await prisma.user.findUniqueOrThrow({ where: { id: sessionUser.id } })
 
@@ -10,6 +10,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: { e
     <div className="max-w-lg space-y-6">
       <h1 className="page-heading-title text-2xl">Paramètres</h1>
 
+      {searchParams.staff2fa === 'requis' && (
+        <div className="rounded-control border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-sm text-[var(--warning-ink)]">
+          L&apos;accès au panel admin exige la double authentification — active-la ci-dessous.
+        </div>
+      )}
       {searchParams.email === 'verifie' && (
         <div className="rounded-control border border-[var(--success-border)] bg-[var(--success-bg)] p-4 text-sm text-[var(--success-ink)]">
           Adresse email vérifiée — retraits et campagnes débloqués.

@@ -59,6 +59,8 @@ export const createCampaignSchema = z.object({
   frequencyCapPerUser: z.number().int().min(1).max(100).default(3),
   startAt: z.string().datetime().optional().nullable(),
   endAt: z.string().datetime().optional().nullable(),
+  hourStart: z.number().int().min(0).max(23).optional().nullable(),
+  hourEnd: z.number().int().min(0).max(23).optional().nullable(),
 })
 
 export const walletTopupSchema = z.object({

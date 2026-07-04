@@ -23,5 +23,8 @@ export async function requireStaff() {
   const user = await requireUser()
   const staffRoles = ['SUPPORT', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN']
   if (!staffRoles.includes(user.role)) redirect('/dashboard')
+  // La 2FA est obligatoire pour tout le staff : le panel manipule l'argent
+  // et les données des utilisateurs.
+  if (!user.totpEnabled) redirect('/dashboard/parametres?staff2fa=requis')
   return user
 }

@@ -16,7 +16,7 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "local:postgres": "docker compose -f docker-compose.local.yml up -d",
-    "boost:recompute": "node scripts/recompute-boost.js"
+    "crons:run": "node scripts/run-crons.js"
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",

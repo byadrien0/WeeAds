@@ -192,22 +192,6 @@ body {
   -webkit-box-decoration-break: clone;
 }
 
-.highlight-lilac {
-  background: var(--lilac);
-  color: #262158;
-  padding: 0 0.18em;
-  border-radius: 0.14em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.text-gradient {
-  background: linear-gradient(120deg, var(--mint-strong) 0%, var(--deep) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* ---------- Buttons & controls ---------- */
 
 .btn {

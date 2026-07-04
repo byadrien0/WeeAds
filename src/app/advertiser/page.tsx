@@ -12,6 +12,7 @@ const STATUS_BADGES: Record<string, string> = {
   PAUSED: 'badge badge-info',
   COMPLETED: 'badge',
   REJECTED: 'badge badge-danger',
+  CANCELLED: 'badge',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -21,6 +22,7 @@ const STATUS_LABELS: Record<string, string> = {
   PAUSED: 'En pause',
   COMPLETED: 'Terminée',
   REJECTED: 'Refusée',
+  CANCELLED: 'Annulée',
 }
 
 export default async function AdvertiserOverviewPage() {

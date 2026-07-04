@@ -1,28 +1,67 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { authenticatePlacement } from '@/lib/api-auth'
+import { getCached, setCached, withinServingHours } from '@/lib/serving-cache'
 
 /**
  * Serving des campagnes pour un placement.
- * Cache mémoire 60 s par placement : les plugins pollent souvent, la liste
- * des campagnes actives change rarement — budget p95 < 100 ms.
+ * Cache mémoire 60 s par placement (invalidé instantanément par la
+ * modération/pause/annulation) : les plugins pollent souvent, la liste des
+ * campagnes actives change rarement — budget p95 < 100 ms.
  */
-const SERVING_CACHE_TTL_MS = 60_000
-const servingCache = new Map<string, { expiresAt: number; payload: unknown }>()
+
+// CORS : le SDK web appelle cette route depuis les sites des éditeurs.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+}
+
+export function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS })
+}
 
 export async function GET(req: NextRequest) {
   const auth = await authenticatePlacement(req)
-  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status })
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: CORS })
 
   const { placement } = auth
 
-  const cached = servingCache.get(placement.id)
-  if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.payload, { headers: { 'X-Cache': 'HIT' } })
+  const cached = getCached(placement.id)
+  if (cached) {
+    return NextResponse.json(cached, { headers: { 'X-Cache': 'HIT', ...CORS } })
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'
   const now = new Date()
+
+  // Auto-fill : adhésion automatique aux campagnes éligibles selon les règles
+  // de l'éditeur (enchère minimale) — l'inventaire reste toujours rempli.
+  if (placement.autoFillEnabled) {
+    const eligible = await prisma.campaign.findMany({
+      where: {
+        status: 'ACTIVE',
+        targetPlatformTypes: { has: placement.type },
+        ...(placement.autoFillMinBidCents ? { bidAmountCents: { gte: placement.autoFillMinBidCents } } : {}),
+        OR: [{ startAt: null }, { startAt: { lte: now } }],
+        AND: [{ OR: [{ endAt: null }, { endAt: { gte: now } }] }],
+      },
+      select: { id: true, spentCents: true, budgetCents: true, targetCountries: true },
+      take: 50,
+    })
+    const toJoin = eligible.filter(
+      (c) =>
+        c.spentCents < c.budgetCents &&
+        (c.targetCountries.length === 0 ||
+          (placement.countryCode ? c.targetCountries.includes(placement.countryCode.toUpperCase()) : false))
+    )
+    if (toJoin.length > 0) {
+      await prisma.campaignPlacement.createMany({
+        data: toJoin.map((c) => ({ campaignId: c.id, placementId: placement.id })),
+        skipDuplicates: true,
+      })
+    }
+  }
 
   const joined = await prisma.campaignPlacement.findMany({
     where: {
@@ -39,6 +78,8 @@ export async function GET(req: NextRequest) {
 
   const campaigns = joined
     .filter((cp) => cp.campaign.spentCents < cp.campaign.budgetCents)
+    // Ciblage horaire (heures UTC — le cache 60 s rend la transition quasi exacte).
+    .filter((cp) => withinServingHours(cp.campaign.hourStart, cp.campaign.hourEnd, now))
     // Ciblage géo : campagne sans ciblage pays = mondiale ; sinon le placement
     // doit déclarer un pays inclus dans la liste.
     .filter(
@@ -64,15 +105,7 @@ export async function GET(req: NextRequest) {
     }))
 
   const payload = { campaigns }
-  servingCache.set(placement.id, { expiresAt: Date.now() + SERVING_CACHE_TTL_MS, payload })
+  setCached(placement.id, payload)
 
-  // Purge opportuniste pour éviter la croissance non bornée de la Map.
-  if (servingCache.size > 5000) {
-    const cutoff = Date.now()
-    Array.from(servingCache.entries()).forEach(([key, value]) => {
-      if (value.expiresAt <= cutoff) servingCache.delete(key)
-    })
-  }
-
-  return NextResponse.json(payload, { headers: { 'X-Cache': 'MISS' } })
+  return NextResponse.json(payload, { headers: { 'X-Cache': 'MISS', ...CORS } })
 }

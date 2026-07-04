@@ -11,6 +11,17 @@ import {
   DAILY_REF_VELOCITY_LIMIT,
 } from '@/lib/fraud'
 
+// CORS : le SDK web reporte les impressions depuis les sites des éditeurs.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+}
+
+export function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS })
+}
+
 /**
  * Ingestion des impressions — batch jusqu'à 500 événements par appel.
  * Optimisé : 4 requêtes de préchargement + createMany, au lieu de 3 requêtes
@@ -19,14 +30,14 @@ import {
  */
 export async function POST(req: NextRequest) {
   const auth = await authenticatePlacement(req)
-  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status })
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: CORS })
 
   const { placement } = auth
 
   const body = await req.json().catch(() => null)
   const parsed = apiImpressionSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Payload invalide' }, { status: 400 })
+    return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Payload invalide' }, { status: 400, headers: CORS })
   }
 
   const events = parsed.data.events
@@ -34,7 +45,7 @@ export async function POST(req: NextRequest) {
   const startOfDay = new Date()
   startOfDay.setHours(0, 0, 0, 0)
 
-  const [campaigns, joins, todayCounts, wallet, boostProfile, quarantined] = await Promise.all([
+  const [campaigns, joins, todayCounts, todaySpends, wallet, boostProfile, quarantined] = await Promise.all([
     prisma.campaign.findMany({ where: { id: { in: campaignIds }, status: 'ACTIVE' } }),
     prisma.campaignPlacement.findMany({
       where: { placementId: placement.id, campaignId: { in: campaignIds }, status: 'ACTIVE' },
@@ -43,6 +54,12 @@ export async function POST(req: NextRequest) {
       by: ['campaignId', 'ref'],
       where: { placementId: placement.id, campaignId: { in: campaignIds }, createdAt: { gte: startOfDay } },
       _count: { id: true },
+    }),
+    // Dépense du jour par campagne (tous placements confondus) — plafond journalier.
+    prisma.impression.groupBy({
+      by: ['campaignId'],
+      where: { campaignId: { in: campaignIds }, createdAt: { gte: startOfDay } },
+      _sum: { costCents: true },
     }),
     prisma.wallet.findUnique({ where: { userId: placement.userId } }),
     prisma.boostProfile.findUnique({ where: { placementId: placement.id } }),
@@ -60,6 +77,16 @@ export async function POST(req: NextRequest) {
   // Budget restant par campagne, décrémenté au fil du batch.
   const remainingBudget = new Map<string, number>()
   for (const c of campaigns) remainingBudget.set(c.id, Math.max(0, c.budgetCents - c.spentCents))
+
+  // Plafond journalier restant par campagne (Infinity si non défini).
+  const todaySpendByCampaign = new Map(todaySpends.map((r) => [r.campaignId, r._sum.costCents ?? 0]))
+  const remainingDailyCap = new Map<string, number>()
+  for (const c of campaigns) {
+    remainingDailyCap.set(
+      c.id,
+      c.dailyCapCents != null ? Math.max(0, c.dailyCapCents - (todaySpendByCampaign.get(c.id) ?? 0)) : Number.POSITIVE_INFINITY
+    )
+  }
 
   const batchRefTotals = new Map<string, number>()
   const rows: {
@@ -97,13 +124,23 @@ export async function POST(req: NextRequest) {
     if (!suspectFraud && campaign.bidModel === 'CPM') {
       const raw = computeCpmImpressionCostCents(campaign.bidAmountCents)
       const budgetLeft = remainingBudget.get(campaign.id) ?? 0
-      costCents = Math.min(Math.round(raw), budgetLeft)
+      const dailyLeft = remainingDailyCap.get(campaign.id) ?? Number.POSITIVE_INFINITY
+
+      // Plafond journalier atteint : impression non facturée (la campagne
+      // reste ACTIVE — la dépense reprendra demain).
+      if (dailyLeft <= 0) {
+        rejected++
+        continue
+      }
+
+      costCents = Math.min(Math.round(raw), budgetLeft, dailyLeft)
       if (costCents <= 0) {
         exhausted.add(campaign.id)
         rejected++
         continue
       }
       remainingBudget.set(campaign.id, budgetLeft - costCents)
+      remainingDailyCap.set(campaign.id, dailyLeft - costCents)
       if (budgetLeft - costCents <= 0) exhausted.add(campaign.id)
     }
 
@@ -178,5 +215,5 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ accepted, rejected, quarantined })
+  return NextResponse.json({ accepted, rejected, quarantined }, { headers: CORS })
 }

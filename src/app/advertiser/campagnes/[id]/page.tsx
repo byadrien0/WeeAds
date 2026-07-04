@@ -4,31 +4,38 @@ import { prisma } from '@/lib/prisma'
 import { StatCard } from '@/components/dashboard/StatCard'
 import { CampaignPayButton } from '@/components/dashboard/CampaignPayButton'
 import { CampaignToggleButton } from '@/components/dashboard/CampaignToggleButton'
+import { CampaignCancelButton } from '@/components/dashboard/CampaignCancelButton'
 import { formatCents, formatCompactNumber, formatPercent } from '@/lib/money'
 import { CAMPAIGN_TYPE_LABELS, PLATFORM_LABELS } from '@/lib/platforms'
-import { Eye, MousePointerClick, Wallet, Percent } from 'lucide-react'
+import { conversionPostbackUrl } from '@/lib/conversions'
+import { Eye, MousePointerClick, Wallet, Percent, Target } from 'lucide-react'
 
 const STATUS_LABEL: Record<string, string> = {
-  DRAFT: 'Brouillon — en attente de paiement',
+  DRAFT: 'Brouillon — budget non réservé',
   PENDING_REVIEW: 'En cours de modération',
   ACTIVE: 'Active',
   PAUSED: 'En pause',
   COMPLETED: 'Terminée',
   REJECTED: 'Rejetée',
+  CANCELLED: 'Annulée — budget non dépensé remboursé',
 }
+
+const CANCELLABLE = ['DRAFT', 'PENDING_REVIEW', 'ACTIVE', 'PAUSED']
 
 export default async function CampaignDetailPage({ params }: { params: { id: string } }) {
   const user = await requireUser()
   const campaign = await prisma.campaign.findUnique({ where: { id: params.id } })
   if (!campaign || campaign.advertiserId !== user.id) notFound()
 
-  const [impressions, clicks, joinedPlacements] = await Promise.all([
+  const [impressions, clicks, joinedPlacements, conversions] = await Promise.all([
     prisma.impression.count({ where: { campaignId: campaign.id } }),
     prisma.click.count({ where: { campaignId: campaign.id } }),
     prisma.campaignPlacement.count({ where: { campaignId: campaign.id } }),
+    prisma.conversion.count({ where: { campaignId: campaign.id } }),
   ])
 
   const ctr = impressions > 0 ? clicks / impressions : 0
+  const postbackUrl = conversionPostbackUrl(campaign.id)
 
   return (
     <div className="space-y-6">
@@ -39,19 +46,23 @@ export default async function CampaignDetailPage({ params }: { params: { id: str
             {CAMPAIGN_TYPE_LABELS[campaign.type]} · {STATUS_LABEL[campaign.status]}
           </p>
         </div>
-        {campaign.status === 'DRAFT' && <CampaignPayButton campaignId={campaign.id} />}
-        {(campaign.status === 'ACTIVE' || campaign.status === 'PAUSED') && (
-          <CampaignToggleButton campaignId={campaign.id} status={campaign.status as 'ACTIVE' | 'PAUSED'} />
-        )}
-        {campaign.status === 'REJECTED' && campaign.rejectionReason && (
-          <span className="badge badge-danger">Refusée : {campaign.rejectionReason}</span>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {campaign.status === 'DRAFT' && <CampaignPayButton campaignId={campaign.id} />}
+          {(campaign.status === 'ACTIVE' || campaign.status === 'PAUSED') && (
+            <CampaignToggleButton campaignId={campaign.id} status={campaign.status as 'ACTIVE' | 'PAUSED'} />
+          )}
+          {CANCELLABLE.includes(campaign.status) && <CampaignCancelButton campaignId={campaign.id} />}
+          {campaign.status === 'REJECTED' && campaign.rejectionReason && (
+            <span className="badge badge-danger">Refusée : {campaign.rejectionReason}</span>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Impressions" value={formatCompactNumber(impressions)} icon={Eye} />
         <StatCard label="Clics" value={formatCompactNumber(clicks)} icon={MousePointerClick} />
         <StatCard label="CTR" value={formatPercent(ctr, 2)} icon={Percent} />
+        <StatCard label="Conversions" value={formatCompactNumber(conversions)} icon={Target} />
         <StatCard label="Dépensé / Budget" value={`${formatCents(campaign.spentCents)} / ${formatCents(campaign.budgetCents)}`} icon={Wallet} />
       </div>
 
@@ -81,6 +92,18 @@ export default async function CampaignDetailPage({ params }: { params: { id: str
           </div>
           <p className="mt-3 text-sm text-muted">{joinedPlacements} placement(s) ont rejoint cette campagne.</p>
         </div>
+      </div>
+
+      <div className="card p-6">
+        <span className="section-title">Suivi des conversions (postback S2S)</span>
+        <p className="mt-2 text-sm text-muted">
+          Appelle cette URL depuis ton serveur à chaque conversion (achat, inscription…) après un clic Adnow.
+          Remplace <code>{'{ID_COMMANDE}'}</code> par ton identifiant unique (déduplication automatique) et{' '}
+          <code>{'{MONTANT_EUROS}'}</code> par la valeur de la conversion (optionnel).
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded-control border border-[var(--border)] bg-[var(--control-hover)] p-4 text-xs leading-relaxed">
+          <code>{postbackUrl}</code>
+        </pre>
       </div>
     </div>
   )

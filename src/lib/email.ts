@@ -29,6 +29,22 @@ export async function sendMail(to: string, subject: string, html: string): Promi
   return true
 }
 
+/** Gabarit générique aux couleurs Adnow (encre + menthe). */
+export function brandedEmailHtml(title: string, bodyHtml: string, cta?: { label: string; url: string }): string {
+  return `
+  <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">
+    <div style="font-size:18px;font-weight:800;color:#0c110e;margin-bottom:16px">Adnow</div>
+    <h1 style="font-size:20px;color:#0c110e">${title}</h1>
+    <div style="color:#59615c;font-size:14px;line-height:1.6">${bodyHtml}</div>
+    ${
+      cta
+        ? `<a href="${cta.url}" style="display:inline-block;background:#0c110e;color:#ffffff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;margin:20px 0 8px">${cta.label}</a>`
+        : ''
+    }
+    <p style="color:#9aa39d;font-size:12px;margin-top:20px">Adnow — la régie publicitaire des créateurs gaming · adnow.online</p>
+  </div>`
+}
+
 export function verificationEmailHtml(verifyUrl: string): string {
   return `
   <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px">

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { StatCard } from '@/components/dashboard/StatCard'
 import { RegenerateKeyButton } from '@/components/dashboard/RegenerateKeyButton'
 import { LiveIntegrationTest } from '@/components/dashboard/LiveIntegrationTest'
+import { AutoFillSettings } from '@/components/dashboard/AutoFillSettings'
 import { PLATFORM_LABELS } from '@/lib/platforms'
 import { Eye, MousePointerClick, TrendingUp } from 'lucide-react'
 import { formatCompactNumber } from '@/lib/money'
@@ -88,6 +89,12 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         <StatCard label="Clics" value={formatCompactNumber(clicks)} icon={MousePointerClick} />
         <StatCard label="Boost actuel" value={`×${(placement.boostProfile?.multiplier ?? 1).toFixed(2)}`} icon={TrendingUp} />
       </div>
+
+      <AutoFillSettings
+        placementId={placement.id}
+        enabled={placement.autoFillEnabled}
+        minBidCents={placement.autoFillMinBidCents}
+      />
 
       <div className="card p-6">
         <span className="section-title">Clé API</span>

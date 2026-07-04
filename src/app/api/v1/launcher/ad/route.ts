@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { authenticatePlacement } from '@/lib/api-auth'
 import { signImpressionToken } from '@/lib/launcher-token'
+import { withinServingHours } from '@/lib/serving-cache'
 
 /**
  * Pont launcher — renvoie UNE publicité à afficher sur l'écran de démarrage,
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
 
   const eligible = candidates.filter((c) => {
     if (c.spentCents >= c.budgetCents) return false
+    if (!withinServingHours(c.hourStart, c.hourEnd, now)) return false
     if (c.targetCountries.length > 0) {
       if (!placement.countryCode) return false
       if (!c.targetCountries.includes(placement.countryCode.toUpperCase())) return false

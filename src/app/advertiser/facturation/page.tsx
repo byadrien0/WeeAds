@@ -88,12 +88,19 @@ export default async function BillingPage({
               {deposits.map((d) => {
                 const s = PURCHASE_STATUS[d.status] ?? { label: d.status, badge: 'badge' }
                 return (
-                  <li key={d.id} className="flex items-center justify-between py-3">
+                  <li key={d.id} className="flex items-center justify-between gap-3 py-3">
                     <div>
                       <div className="font-medium">{formatCents(d.amountCents)}</div>
                       <div className="text-xs text-subtle">{new Date(d.createdAt).toLocaleString('fr-FR')}</div>
                     </div>
-                    <span className={s.badge}>{s.label}</span>
+                    <div className="flex items-center gap-2">
+                      {d.status === 'PAID' && (
+                        <a href={`/advertiser/facturation/facture/${d.id}`} className="text-xs font-semibold text-[var(--mint-strong)] hover:underline">
+                          Facture
+                        </a>
+                      )}
+                      <span className={s.badge}>{s.label}</span>
+                    </div>
                   </li>
                 )
               })}

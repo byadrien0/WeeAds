@@ -54,6 +54,7 @@ enum CampaignStatus {
   PAUSED
   COMPLETED
   REJECTED
+  CANCELLED
 }
 
 enum CampaignPlacementStatus {
@@ -259,6 +260,10 @@ model Placement {
   language    String?  @default("fr")
   lastSeenAt  DateTime?
 
+  // Auto-fill : adhésion automatique aux campagnes éligibles (revenu passif).
+  autoFillEnabled     Boolean @default(false)
+  autoFillMinBidCents Int? // enchère CPM minimale acceptée (centimes / 1000 imp.)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -305,6 +310,9 @@ model Campaign {
 
   startAt DateTime?
   endAt   DateTime?
+  // Ciblage horaire (heures UTC incluses, ex. 8 → diffusé de 08:00 à hourEnd).
+  hourStart Int?
+  hourEnd   Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -313,6 +321,7 @@ model Campaign {
   campaignPlacements CampaignPlacement[]
   impressions        Impression[]
   clicks             Click[]
+  conversions        Conversion[]
   purchases          Purchase[]
   ledgerEntries      LedgerEntry[]
 
@@ -375,6 +384,19 @@ model Click {
 
   @@index([campaignId, createdAt])
   @@index([ipHash, campaignId, createdAt])
+}
+
+// Conversions post-clic reportées par l'annonceur (postback S2S signé).
+model Conversion {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ref        String? // identifiant libre côté annonceur (commande, user…)
+  valueCents Int? // valeur déclarée de la conversion
+  ipHash     String?
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId, createdAt])
 }
 
 // ============================================================

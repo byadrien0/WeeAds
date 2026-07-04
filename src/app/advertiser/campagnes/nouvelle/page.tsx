@@ -37,6 +37,8 @@ export default function NewCampaignPage() {
   const [frequencyCap, setFrequencyCap] = useState(3)
   const [startAt, setStartAt] = useState('')
   const [endAt, setEndAt] = useState('')
+  const [hourStart, setHourStart] = useState<number | ''>('')
+  const [hourEnd, setHourEnd] = useState<number | ''>('')
   const [bidModel, setBidModel] = useState<'CPM' | 'CPC'>('CPM')
   const [bidAmount, setBidAmount] = useState(2)
   const [budget, setBudget] = useState(50)
@@ -71,6 +73,8 @@ export default function NewCampaignPage() {
         frequencyCapPerUser: frequencyCap,
         startAt: startAt ? new Date(startAt).toISOString() : undefined,
         endAt: endAt ? new Date(endAt).toISOString() : undefined,
+        hourStart: hourStart === '' ? undefined : hourStart,
+        hourEnd: hourEnd === '' ? undefined : hourEnd,
       }),
     })
     const data = await res.json()
@@ -111,15 +115,24 @@ export default function NewCampaignPage() {
         <div className={`panel p-6 ${step === 1 ? '' : 'mt-6'}`}>
           {step === 0 && (
             <div className="grid grid-cols-2 gap-3">
-              {CAMPAIGN_TYPES.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setType(t)}
-                  className={`rounded-control border p-4 text-left text-sm ${type === t ? selectedClass : unselectedClass}`}
-                >
-                  {CAMPAIGN_TYPE_LABELS[t]}
-                </button>
-              ))}
+              {CAMPAIGN_TYPES.map((t) => {
+                // Offre récompensée : en attente des postbacks de récompense —
+                // masquée du choix tant que le mécanisme n'est pas vérifiable.
+                const comingSoon = t === 'OFFER'
+                return (
+                  <button
+                    key={t}
+                    onClick={() => !comingSoon && setType(t)}
+                    disabled={comingSoon}
+                    className={`rounded-control border p-4 text-left text-sm ${
+                      comingSoon ? 'cursor-not-allowed opacity-50' : type === t ? selectedClass : unselectedClass
+                    }`}
+                  >
+                    {CAMPAIGN_TYPE_LABELS[t]}
+                    {comingSoon && <span className="badge ml-2 text-[10px]">Bientôt</span>}
+                  </button>
+                )
+              })}
             </div>
           )}
 
@@ -201,6 +214,36 @@ export default function NewCampaignPage() {
                   <label className="label">Fin de diffusion (optionnel)</label>
                   <input type="datetime-local" className="input" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
                 </div>
+              </div>
+              <div>
+                <label className="label">Plage horaire quotidienne (UTC, optionnel)</label>
+                <div className="flex items-center gap-3">
+                  <select
+                    className="select max-w-[120px]"
+                    value={hourStart}
+                    onChange={(e) => setHourStart(e.target.value === '' ? '' : Number(e.target.value))}
+                  >
+                    <option value="">Toujours</option>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+                    ))}
+                  </select>
+                  <span className="text-sm text-muted">→</span>
+                  <select
+                    className="select max-w-[120px]"
+                    value={hourEnd}
+                    onChange={(e) => setHourEnd(e.target.value === '' ? '' : Number(e.target.value))}
+                    disabled={hourStart === ''}
+                  >
+                    <option value="">—</option>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+                    ))}
+                  </select>
+                </div>
+                <p className="mt-1 text-xs text-subtle">
+                  Ex. 18:00 → 23:00 pour ne diffuser qu&apos;en soirée. Une plage 22:00 → 06:00 passe minuit.
+                </p>
               </div>
             </div>
           )}

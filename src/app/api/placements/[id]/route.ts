@@ -47,10 +47,22 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const body = await req.json().catch(() => ({}))
   const name = typeof body.name === 'string' ? body.name.trim().slice(0, 80) : undefined
   const webhookUrl = typeof body.webhookUrl === 'string' ? body.webhookUrl.trim().slice(0, 300) : undefined
+  const autoFillEnabled = typeof body.autoFillEnabled === 'boolean' ? body.autoFillEnabled : undefined
+  const autoFillMinBidCents =
+    body.autoFillMinBidCents === null
+      ? null
+      : typeof body.autoFillMinBidCents === 'number'
+        ? Math.max(0, Math.min(1_000_000, Math.round(body.autoFillMinBidCents)))
+        : undefined
 
   const updated = await prisma.placement.update({
     where: { id: placement.id },
-    data: { ...(name ? { name } : {}), ...(webhookUrl !== undefined ? { webhookUrl: webhookUrl || null } : {}) },
+    data: {
+      ...(name ? { name } : {}),
+      ...(webhookUrl !== undefined ? { webhookUrl: webhookUrl || null } : {}),
+      ...(autoFillEnabled !== undefined ? { autoFillEnabled } : {}),
+      ...(autoFillMinBidCents !== undefined ? { autoFillMinBidCents } : {}),
+    },
   })
 
   return NextResponse.json({ placement: { ...updated, apiKeyHash: undefined, webhookSecretEnc: undefined } })

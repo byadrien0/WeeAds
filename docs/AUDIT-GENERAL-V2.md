@@ -4,6 +4,10 @@
 > anti-fraude, 2FA/KYC, rapports) et le pont LaunchAura. Chaque constat ci-dessous a été
 > vérifié dans le code (fichier cité). Complète `AUDIT-STRATEGIQUE.md` (vision produit) ;
 > celui-ci est opérationnel : bugs, dettes, modifications, ajouts, suppressions.
+>
+> **✅ Lots 1 à 5 livrés le 3 juillet 2026** (commit unique). Seul reste F5 (multi-créas +
+> A/B), reporté à un lot dédié car il impose une refonte lourde du wizard — le modèle
+> `CampaignCreative` le supporte déjà, la dette est isolée.
 
 **Priorités** : 🔴 corriger vite · 🟡 recommandé · ⚪ optionnel
 
@@ -21,7 +25,7 @@ code fait, plus quelques dettes d'hygiène.
 
 ## 2. 🔴 Problèmes trouvés (bugs / incohérences vérifiés)
 
-### 2.1 Clics CPC : ni garde-budget, ni quarantaine, ni clôture
+### 2.1 ✅ Clics CPC : ni garde-budget, ni quarantaine, ni clôture
 `src/app/r/[code]/route.ts` crédite chaque clic CPC immédiatement :
 - la dépense peut **dépasser le budget** (aucun `Math.min(budget restant)`) ;
 - la campagne n'est jamais passée à `COMPLETED` quand le budget est épuisé par des clics ;
@@ -32,7 +36,7 @@ code fait, plus quelques dettes d'hygiène.
 **Fix** : reprendre la même logique que `/api/v1/impressions` (cap au budget restant,
 passage COMPLETED, quarantaine, pas de facturation si PAUSED).
 
-### 2.2 Budget prisonnier : aucune annulation de campagne
+### 2.2 ✅ Budget prisonnier : aucune annulation de campagne
 `/api/campaigns/[id]` ne propose que `pause`/`resume`. Le budget réservé à la soumission
 n'est remboursé **que** si un modérateur rejette. Un annonceur qui abandonne une campagne
 PAUSED ne récupère jamais son solde non dépensé → argent bloqué à vie, réclamations
@@ -41,7 +45,7 @@ support garanties.
 **Fix** : action `cancel` (statuts DRAFT/PAUSED/ACTIVE) → statut `COMPLETED` (ou nouveau
 `CANCELLED`), écriture `CAMPAIGN_REFUND` de `budgetCents - spentCents` vers le wallet.
 
-### 2.3 Table `RateLimit` sans purge : croissance non bornée
+### 2.3 ✅ Table `RateLimit` sans purge : croissance non bornée
 Chaque clé de rate-limit **et chaque nonce launcher** (`lnonce:*`, un par impression
 launcher !) crée une ligne permanente. À volume réel, la table explose et ralentit
 l'authentification API (elle est sur le chemin chaud).
@@ -49,7 +53,7 @@ l'authentification API (elle est sur le chemin chaud).
 **Fix** : purge dans `/api/cron/fraud` — `deleteMany({ windowStart: { lt: il y a 48h } })`
 (les nonces n'ont besoin de vivre que le TTL du jeton, 3 min).
 
-### 2.4 `dailyCapCents` : accepté mais jamais appliqué
+### 2.4 ✅ `dailyCapCents` : accepté mais jamais appliqué
 Le wizard promet un « plafond journalier », la validation l'accepte, la base le stocke…
 et ni le serving ni l'ingestion ne le lisent. **Promesse produit mensongère.**
 
@@ -57,7 +61,7 @@ et ni le serving ni l'ingestion ne le lisent. **Promesse produit mensongère.**
 d'impressions du jour dans `/api/v1/impressions`) — ou le retirer du wizard tant que
 non implémenté. Recommandé : l'implémenter, c'est ~20 lignes dans le pipeline.
 
-### 2.5 SDK JS fantôme
+### 2.5 ✅ SDK JS fantôme
 `/plateformes/site-web` documente `<script src="…/sdk/adnow.js">` — **le fichier
 n'existe pas** (`public/sdk/` absent). Un éditeur qui suit le guide obtient un 404.
 
@@ -65,7 +69,7 @@ n'existe pas** (`public/sdk/` absent). Un éditeur qui suit le guide obtient un 
 impressions batché, ~150 lignes vanilla, servi statiquement) ; à défaut, requalifier la
 fiche en « bêta » avec l'intégration API REST.
 
-### 2.6 `scripts/recompute-boost.js` n'appelle que 2 crons sur 4
+### 2.6 ✅ `scripts/recompute-boost.js` n'appelle que 2 crons sur 4
 Le script boucle sur `boost` + `commissions` mais pas `stats` ni `fraud`. Quiconque suit
 le README croit avoir tout branché : les rapports restent vides et les quarantaines ne
 se libèrent jamais.

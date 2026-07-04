@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
       frequencyCapPerUser: data.frequencyCapPerUser,
       startAt: data.startAt ? new Date(data.startAt) : null,
       endAt: data.endAt ? new Date(data.endAt) : null,
+      hourStart: data.hourStart ?? null,
+      hourEnd: data.hourEnd ?? null,
       status: 'DRAFT',
       creatives: data.assetUrl
         ? { create: [{ format: data.type, assetUrl: data.assetUrl, textContent: data.body || null }] }

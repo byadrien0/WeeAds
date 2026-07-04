@@ -3,6 +3,7 @@
 import { signOut } from 'next-auth/react'
 import { LogOut } from 'lucide-react'
 import { formatCents } from '@/lib/money'
+import { NotificationBell } from '@/components/dashboard/NotificationBell'
 
 export function DashboardTopbar({
   userName,
@@ -17,8 +18,9 @@ export function DashboardTopbar({
         Bienvenue, <span className="font-semibold text-[var(--text)]">{userName}</span>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="badge badge-success">{formatCents(balanceCents)}</div>
+      <div className="flex items-center gap-2">
+        <div className="badge badge-success mr-2">{formatCents(balanceCents)}</div>
+        <NotificationBell />
         <button onClick={() => signOut({ callbackUrl: '/' })} className="btn btn-ghost">
           <LogOut size={15} /> Déconnexion
         </button>

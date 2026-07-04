@@ -11,7 +11,6 @@ import {
   BarChart3,
   Users,
   Code2,
-  Bell,
   Settings,
   ShieldCheck,
   Plug,
@@ -47,7 +46,7 @@ const sections = [
   {
     label: 'Compte',
     items: [
-      { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+      // Les notifications vivent dans la cloche topbar (page complète via « Tout voir »).
       { href: '/dashboard/parametres', label: 'Paramètres', icon: Settings },
     ],
   },

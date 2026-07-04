@@ -5,6 +5,13 @@ import { writeAuditLog } from '@/lib/audit'
 import { notifyUser } from '@/lib/notifications'
 import { dispatchWebhook } from '@/lib/webhooks'
 import { getStripe } from '@/lib/stripe'
+import { sendMail, brandedEmailHtml } from '@/lib/email'
+import { invalidateServingCache } from '@/lib/serving-cache'
+
+async function emailAdvertiser(userId: string, subject: string, title: string, body: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } })
+  if (user?.email) await sendMail(user.email, subject, brandedEmailHtml(title, body)).catch(() => {})
+}
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   const staff = await requireStaffApi()
@@ -24,7 +31,14 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       where: { id: campaign.id },
       data: { status: 'ACTIVE', startAt: campaign.startAt ?? new Date() },
     })
+    invalidateServingCache()
     await notifyUser(campaign.advertiserId, `Ta campagne « ${campaign.name} » est maintenant active.`, 'SUCCESS')
+    await emailAdvertiser(
+      campaign.advertiserId,
+      `Campagne approuvée — ${campaign.name}`,
+      'Ta campagne est en ligne',
+      `<p>Bonne nouvelle : « <strong>${campaign.name}</strong> » a passé la modération et est diffusée sur le réseau Adnow.</p><p>Suis ses performances en temps réel depuis tes rapports.</p>`
+    )
     await writeAuditLog({ actorId: staff.id, action: 'campaign.approved', targetType: 'Campaign', targetId: campaign.id })
 
     const eligiblePlacements = await prisma.placement.findMany({
@@ -91,6 +105,12 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     }
 
     await notifyUser(campaign.advertiserId, `Ta campagne « ${campaign.name} » a été refusée : ${reason}`, 'ERROR')
+    await emailAdvertiser(
+      campaign.advertiserId,
+      `Campagne refusée — ${campaign.name}`,
+      'Ta campagne a été refusée',
+      `<p>« <strong>${campaign.name}</strong> » n'a pas passé la modération.</p><p><strong>Motif :</strong> ${reason}</p><p>Le budget réservé a été remboursé sur ton portefeuille. Corrige la campagne puis soumets-la à nouveau.</p>`
+    )
     await writeAuditLog({ actorId: staff.id, action: 'campaign.rejected', targetType: 'Campaign', targetId: campaign.id, meta: { reason } })
 
     return NextResponse.json({ campaign: updated })

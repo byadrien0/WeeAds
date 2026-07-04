@@ -54,10 +54,11 @@ externe (cron Railway, GitHub Actions…) :
 | `/api/cron/stats` | Toutes les heures | Agrégats `DailyStat` (rapports & dashboards) |
 | `/api/cron/boost` | Chaque nuit | Recalcul des multiplicateurs de boost |
 | `/api/cron/commissions` | Chaque nuit | Commissions d'affiliation |
-| `/api/cron/fraud` | Chaque nuit | Libération des quarantaines + scan anomalies CTR |
+| `/api/cron/fraud` | Chaque nuit | Libération des quarantaines + scan anomalies CTR + purge RateLimit |
+| `/api/cron/weekly-digest` | Chaque lundi | Email récapitulatif des gains hebdo aux éditeurs |
 
 ```bash
-CRON_SECRET=xxx BASE_URL=https://adnow.online node scripts/recompute-boost.js
+CRON_SECRET=xxx BASE_URL=https://adnow.online node scripts/run-crons.js
 ```
 
 ## Structure
@@ -100,7 +101,7 @@ Le projet est prêt pour Railway (Nixpacks) : `railway.json` + `nixpacks.toml` +
    migration manuelle nécessaire au premier déploiement.
 5. **Domaine** : dans *Settings → Networking*, génère un domaine Railway ou attache `adnow.online` (CNAME).
 6. **Recalcul boost/affiliation** : ajoute un *Cron Job* Railway (ou GitHub Actions) qui appelle
-   `node scripts/recompute-boost.js` avec `CRON_SECRET` et `BASE_URL` définis, à la fréquence souhaitée (ex. toutes les nuits).
+   `node scripts/run-crons.js` avec `CRON_SECRET` et `BASE_URL` définis, à la fréquence souhaitée (ex. toutes les nuits).
 
 Une fois en ligne, crée ton premier compte admin en t'inscrivant normalement puis en passant son rôle à
 `SUPER_ADMIN` directement en base (`UPDATE "User" SET role = 'SUPER_ADMIN' WHERE email = '...'`), ou via

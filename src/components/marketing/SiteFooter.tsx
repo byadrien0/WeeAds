@@ -23,6 +23,7 @@ const columns = [
       { href: '/legal/cookies', label: 'Politique de cookies' },
       { href: '/legal/mentions-legales', label: 'Mentions légales' },
       { href: '/legal/contenu-publicitaire', label: 'Politique de contenu publicitaire' },
+      { href: '/transparence', label: 'Transparence publicitaire (DSA)' },
     ],
   },
 ]
