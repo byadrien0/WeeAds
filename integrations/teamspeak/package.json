@@ -1,0 +1,17 @@
+{
+  "name": "adnow-teamspeak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Adnow pour TeamSpeak 3 — messages sponsorisés via ServerQuery.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ts3-nodejs-library": "^3.5.1"
+  }
+}

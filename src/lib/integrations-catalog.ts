@@ -27,6 +27,9 @@ export interface Integration {
   formats: string[]
   intro: string
   steps: IntegrationStep[]
+  /** Archive téléchargeable (plugin/bot/script) servie par le site. */
+  downloadUrl?: string
+  downloadLabel?: string
 }
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow.online'
@@ -77,16 +80,19 @@ export const INTEGRATIONS: Integration[] = [
     category: 'Jeux',
     formats: ['Message chat', 'Panneau in-game', 'Offre récompensée'],
     intro:
-      "Le plugin Adnow pour Minecraft diffuse des messages sponsorisés dans le chat de ton serveur à intervalle configurable, et peut afficher des panneaux publicitaires in-game. Compatible Spigot, Paper, Purpur et Fabric.",
+      "Le plugin Adnow pour Minecraft diffuse des messages sponsorisés cliquables dans le chat de ton serveur à intervalle configurable, avec rotation entre campagnes et report d'impressions par lot. Compatible Spigot, Paper et Purpur 1.13+.",
+    downloadUrl: '/integrations/adnow-minecraft.zip',
+    downloadLabel: 'Télécharger le plugin (sources Maven)',
     steps: [
       { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie « Minecraft ». Récupère ta clé API.' },
       {
-        title: 'Installe le plugin',
-        detail: 'Dépose Adnow.jar dans le dossier /plugins de ton serveur puis redémarre-le.',
+        title: 'Récupère Adnow.jar',
+        detail:
+          'Télécharge les sources ci-contre puis lance `mvn package` (le JAR sort dans target/Adnow.jar) — ou récupère le JAR compilé automatiquement par GitHub Actions sur le dépôt Adnow.',
       },
       {
-        title: 'Configure la clé',
-        detail: 'Ouvre plugins/Adnow/config.yml et renseigne ton URL d’API et ta clé.',
+        title: 'Installe et configure',
+        detail: 'Dépose Adnow.jar dans /plugins, démarre une fois, puis renseigne ta clé.',
         code: `# plugins/Adnow/config.yml
 api-url: ${baseUrl}/api/v1
 api-key: <TA_CLE_API>
@@ -95,7 +101,7 @@ chat-frequency-seconds: 600`,
       },
       {
         title: 'Vérifie l’activation',
-        detail: 'Le placement passe au vert dès le premier ping. Rejoins des campagnes depuis la marketplace.',
+        detail: 'Le placement passe au vert dès le premier ping. Rejoins des campagnes depuis la marketplace (ou active l’auto-fill).',
       },
     ],
   },
@@ -110,12 +116,14 @@ chat-frequency-seconds: 600`,
     category: 'Jeux',
     formats: ['Message chat', 'Panneau routier 3D', 'Bannière NUI'],
     intro:
-      "La resource Adnow pour FiveM affiche des panneaux publicitaires sur les billboards de ta ville, des messages dans le chat et des bannières NUI. Idéale pour les serveurs GTA RP à forte audience.",
+      "La resource Adnow pour FiveM diffuse des messages sponsorisés dans le chat de ta ville à intervalle configurable, avec rotation entre campagnes et impressions par joueur connecté. 100 % server-side, aucune dépendance.",
+    downloadUrl: '/integrations/adnow-fivem.zip',
+    downloadLabel: 'Télécharger la resource',
     steps: [
       { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie « FiveM / GTA RP ».' },
       {
         title: 'Ajoute la resource',
-        detail: 'Place le dossier adnow dans resources/ puis ensure-la dans ton server.cfg.',
+        detail: 'Décompresse l’archive dans resources/adnow, renseigne ta clé, puis ensure-la.',
         code: `# server.cfg
 ensure adnow
 
@@ -137,17 +145,24 @@ Config.ApiKey = "<TA_CLE_API>"`,
     category: 'Communautés',
     formats: ['Message texte', 'Embed', 'Bannière'],
     intro:
-      "Invite le bot Adnow sur ton serveur Discord et choisis les salons où diffuser des embeds sponsorisés. Les membres peuvent se désabonner par rôle, et tu gardes le contrôle total sur la fréquence.",
+      "Le bot Adnow (open-source, Node.js) poste des embeds sponsorisés — image, bouton cliquable — dans le salon de ton choix à la fréquence que tu décides, et reporte les impressions à Adnow. Tu l'héberges où tu veux : VPS, Railway, machine du serveur de jeu.",
+    downloadUrl: '/integrations/adnow-discord-bot.zip',
+    downloadLabel: 'Télécharger le bot (Node.js)',
     steps: [
       { title: 'Crée un placement Discord', detail: 'Récupère ta clé API de placement.' },
-      { title: 'Invite le bot', detail: 'Autorise le bot Adnow avec les permissions « Envoyer des messages » sur les salons voulus.' },
       {
-        title: 'Lie ton serveur',
-        detail: 'Lance /adnow lier <clé> dans le salon d’administration.',
-        code: `/adnow lier <TA_CLE_API>
-/adnow salon #annonces
-/adnow frequence 6h`,
+        title: 'Crée ton application bot',
+        detail:
+          'Sur discord.com/developers, crée une application + bot (aucun intent privilégié requis) et invite-le sur ton serveur avec la permission « Envoyer des messages ».',
       },
+      {
+        title: 'Configure et lance',
+        detail: 'Télécharge le bot ci-contre, remplis le .env, puis démarre-le.',
+        code: `cp .env.example .env   # DISCORD_TOKEN, ADNOW_API_KEY, CHANNEL_ID
+npm install
+npm start`,
+      },
+      { title: 'C’est en ligne', detail: 'Un embed sponsorisé est posté à la fréquence choisie (6 h par défaut) — le placement passe au vert au premier démarrage.' },
     ],
   },
   {
@@ -182,11 +197,18 @@ Config.ApiKey = "<TA_CLE_API>"`,
     category: 'Web',
     formats: ['Native in-feed', 'Bannière', 'Widget'],
     intro:
-      "L’extension WordPress Adnow ajoute des blocs et widgets publicitaires sans toucher au code. Parfait pour les sites d’actualités gaming et les blogs communautaires.",
+      "L’extension WordPress Adnow ajoute des emplacements publicitaires par shortcode et widget, sans toucher au code. Elle charge le SDK officiel : impressions, capping et anti-fraude gérés côté Adnow. WordPress 5.8+, PHP 8.0+.",
+    downloadUrl: '/integrations/adnow-wordpress.zip',
+    downloadLabel: 'Télécharger l’extension',
     steps: [
-      { title: 'Installe l’extension', detail: 'Recherche « Adnow » dans Extensions → Ajouter, puis active-la.' },
+      { title: 'Installe l’extension', detail: 'Télécharge le zip ci-contre puis Extensions → Ajouter → Téléverser, et active-la.' },
       { title: 'Colle ta clé', detail: 'Réglages → Adnow → renseigne ta clé API de placement Site web.' },
-      { title: 'Place les blocs', detail: 'Ajoute le bloc « Annonce Adnow » dans tes articles ou un widget dans la sidebar.' },
+      {
+        title: 'Place les annonces',
+        detail: 'Shortcode dans tes articles/pages, ou widget « Annonce Adnow » dans une sidebar.',
+        code: `[adnow]                    → format natif
+[adnow format="banner"]    → bannière image`,
+      },
     ],
   },
   {
@@ -227,14 +249,21 @@ Authorization: Bearer <TA_CLE_API>
     category: 'Moteurs de jeu',
     formats: ['Interstitiel', 'Vidéo récompensée', 'Bannière'],
     intro:
-      "Le package Unity Adnow expose une API C# simple pour afficher des interstitiels et vidéos récompensées dans ton jeu. Idéal pour la monétisation des jeux indés.",
+      "Le client Unity Adnow (un seul fichier C#, UnityWebRequest, aucune dépendance) récupère les campagnes et reporte les impressions — tu gardes la main totale sur le rendu dans ton UI. Unity 2019.4+.",
+    downloadUrl: '/integrations/adnow-unity.zip',
+    downloadLabel: 'Télécharger le client C#',
     steps: [
-      { title: 'Importe le package', detail: 'Ajoute Adnow.unitypackage à ton projet.' },
+      { title: 'Crée un placement Application', detail: 'Récupère ta clé API adn_live_….' },
+      { title: 'Importe le script', detail: 'Copie AdnowClient.cs dans Assets/Adnow/ et ajoute le composant à un GameObject persistant avec ta clé.' },
       {
-        title: 'Initialise le SDK',
-        detail: 'Renseigne ta clé au démarrage.',
-        code: `Adnow.Initialize("<TA_CLE_API>");
-Adnow.ShowRewarded(onReward: () => GiveCoins(100));`,
+        title: 'Affiche et reporte',
+        detail: 'Récupère une pub, affiche-la dans ton UI, reporte l’impression.',
+        code: `AdnowClient.Instance.FetchAd(ad => {
+    if (ad == null) return;
+    headlineText.text = ad.headline;
+    ctaButton.onClick.AddListener(() => Application.OpenURL(ad.trackedUrl));
+    AdnowClient.Instance.ReportImpression(ad.campaignId);
+});`,
       },
     ],
   },
@@ -255,18 +284,30 @@ Adnow.ShowRewarded(onReward: () => GiveCoins(100));`,
   },
   {
     slug: 'twitch',
-    name: 'Twitch',
-    tagline: 'Overlay OBS + bot chat',
+    name: 'Twitch / OBS',
+    tagline: 'Overlay navigateur clé en main',
     placementType: 'OTHER',
     icon: 'Radio',
-    status: 'beta',
+    status: 'available',
     category: 'Communautés',
-    formats: ['Overlay stream', 'Message chat'],
+    formats: ['Overlay stream (bandeau bas)'],
     intro:
-      "Diffuse des sponsors pendant tes streams via un overlay navigateur OBS et des messages chat automatisés. Ciblage par catégorie de jeu et taille d’audience.",
+      "Un bandeau sponsorisé discret apparaît en bas de ton stream quelques secondes à intervalle régulier, puis disparaît. Aucun logiciel à installer : une simple source navigateur OBS pointant vers ton URL d'overlay Adnow, fond transparent, rotation automatique des campagnes.",
     steps: [
-      { title: 'Crée un placement', detail: 'Type « Autre », catégorie Twitch.' },
-      { title: 'Ajoute l’overlay', detail: 'Ajoute une source navigateur OBS pointant vers ton URL d’overlay unique.' },
+      { title: 'Crée un placement', detail: 'Type « Autre », catégorie Twitch. Récupère ta clé adn_live_….' },
+      {
+        title: 'Ajoute la source navigateur OBS',
+        detail:
+          'Sources → + → Navigateur. Largeur/hauteur = ta scène (ex. 1920×1080). Colle ton URL d’overlay :',
+        code: `${baseUrl}/overlay?key=<TA_CLE_API>
+
+# Options : &seconds=20 (durée d'affichage) &every=600 (intervalle)`,
+      },
+      {
+        title: 'C’est en place',
+        detail:
+          'Le bandeau glisse en bas de l’écran ~20 s toutes les 10 min (réglable). Le placement passe au vert dès le chargement de l’overlay, et chaque affichage crédite une impression.',
+      },
     ],
   },
   {
@@ -279,10 +320,18 @@ Adnow.ShowRewarded(onReward: () => GiveCoins(100));`,
     category: 'Communautés',
     formats: ['Message', 'Description de salon sponsorisée'],
     intro:
-      "Monétise ton serveur TeamSpeak avec des messages sponsorisés et des descriptions de salons. Léger, non intrusif.",
+      "Un script Node.js léger connecté au ServerQuery de ton TeamSpeak 3 : message sponsorisé (lien cliquable BBCode) envoyé à tout le serveur à intervalle régulier, une impression par client connecté.",
+    downloadUrl: '/integrations/adnow-teamspeak.zip',
+    downloadLabel: 'Télécharger le script (Node.js)',
     steps: [
-      { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie TeamSpeak.' },
-      { title: 'Installe le plugin serveur', detail: 'Configure ta clé API dans le fichier de config.' },
+      { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie TeamSpeak. Récupère ta clé adn_live_….' },
+      {
+        title: 'Configure et lance',
+        detail: 'Télécharge le script ci-contre, remplis le .env (accès ServerQuery + clé Adnow), puis :',
+        code: `cp .env.example .env
+npm install
+npm start`,
+      },
     ],
   },
   {

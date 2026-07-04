@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import * as Icons from 'lucide-react'
-import { ArrowRight, ArrowLeft, Plug } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Plug, Download } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
 import { INTEGRATIONS, getIntegration } from '@/lib/integrations-catalog'
@@ -92,7 +92,15 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
                   Crée un compte, ajoute ton placement, récupère ta clé API et suis les étapes ci-contre.
                 </p>
               )}
-              <Link href="/inscription?role=editeur" className="btn btn-primary mt-4 w-full justify-center">
+              {integration.downloadUrl && (
+                <a href={integration.downloadUrl} download className="btn btn-mint mt-4 w-full justify-center">
+                  <Download size={15} /> {integration.downloadLabel ?? 'Télécharger'}
+                </a>
+              )}
+              <Link
+                href="/inscription?role=editeur"
+                className={`btn btn-primary w-full justify-center ${integration.downloadUrl ? 'mt-2' : 'mt-4'}`}
+              >
                 Créer mon placement <ArrowRight size={15} />
               </Link>
               <Link href="/developpeurs" className="btn btn-ghost mt-2 w-full justify-center">

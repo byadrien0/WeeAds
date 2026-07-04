@@ -1,0 +1,7 @@
+name: Adnow
+version: 1.0.0
+main: online.adnow.plugin.AdnowPlugin
+api-version: "1.13"
+author: Adnow
+description: Diffuse des campagnes Adnow dans le chat et sois rémunéré à l'impression.
+website: https://adnow.online

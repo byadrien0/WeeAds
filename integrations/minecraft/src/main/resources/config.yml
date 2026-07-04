@@ -1,0 +1,14 @@
+# Configuration du plugin Adnow — https://adnow.online/plateformes/minecraft
+# Crée un placement "Serveur de jeu" sur adnow.online et colle ta clé ici.
+
+api-url: https://adnow.online/api/v1
+api-key: adn_live_REMPLACE_MOI
+
+# Fréquence de rafraîchissement des campagnes + heartbeat (secondes, min 30).
+poll-interval-seconds: 60
+
+# Fréquence de diffusion d'un message sponsorisé dans le chat (secondes, min 60).
+chat-frequency-seconds: 600
+
+# Préfixe du message (codes couleur & supportés).
+message-prefix: "&6[Pub]&r "
