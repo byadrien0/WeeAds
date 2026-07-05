@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
 import { CookieBanner } from '@/components/CookieBanner'
 import { SessionProviderWrapper } from '@/components/SessionProviderWrapper'
@@ -31,6 +31,11 @@ export const metadata: Metadata = {
     locale: 'fr_FR',
   },
   twitter: { card: 'summary_large_image' },
+  appleWebApp: { capable: true, title: 'Adnow', statusBarStyle: 'default' },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#06382c',
 }
 
 const orgJsonLd = {

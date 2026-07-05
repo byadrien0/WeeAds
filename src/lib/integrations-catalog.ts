@@ -268,6 +268,89 @@ Authorization: Bearer <TA_CLE_API>
     ],
   },
   {
+    slug: 'rust',
+    name: 'Rust (Oxide/uMod)',
+    tagline: 'Plugin serveur C#',
+    placementType: 'GAME_SERVER',
+    icon: 'Gamepad2',
+    status: 'available',
+    category: 'Jeux',
+    formats: ['Message chat'],
+    intro:
+      "Le plugin Adnow pour Rust (Oxide/uMod) diffuse des messages sponsorisés dans le chat de ton serveur à intervalle configurable, avec rotation entre campagnes et impressions par joueur connecté.",
+    downloadUrl: '/integrations/adnow-rust.zip',
+    downloadLabel: 'Télécharger le plugin',
+    steps: [
+      { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie Rust. Récupère ta clé adn_live_….' },
+      { title: 'Installe le plugin', detail: 'Dépose Adnow.cs dans oxide/plugins/, puis renseigne ta clé dans oxide/config/Adnow.json.' },
+      { title: 'Recharge', detail: 'oxide.reload Adnow — le placement s’active au premier ping.' },
+    ],
+  },
+  {
+    slug: 'garrys-mod',
+    name: "Garry's Mod",
+    tagline: 'Addon Lua serveur',
+    placementType: 'GAME_SERVER',
+    icon: 'Gamepad2',
+    status: 'available',
+    category: 'Jeux',
+    formats: ['Message chat'],
+    intro:
+      "L’addon Adnow pour Garry's Mod (server-side, sans dépendance) affiche des messages sponsorisés dans le chat et reporte une impression par joueur connecté.",
+    downloadUrl: '/integrations/adnow-garrys-mod.zip',
+    downloadLabel: 'Télécharger l’addon',
+    steps: [
+      { title: 'Crée un placement Serveur de jeu', detail: 'Catégorie Garry’s Mod.' },
+      { title: 'Installe l’addon', detail: 'Copie le dossier dans garrysmod/addons/adnow/ et renseigne ta clé dans lua/autorun/server/adnow.lua.' },
+      { title: 'Redémarre', detail: 'Le placement s’active au premier ping.' },
+    ],
+  },
+  {
+    slug: 'roblox',
+    name: 'Roblox',
+    tagline: 'ModuleScript serveur',
+    placementType: 'APP',
+    icon: 'Boxes',
+    status: 'beta',
+    category: 'Moteurs de jeu',
+    formats: ['Panneau in-game', 'Bannière'],
+    intro:
+      "Le ModuleScript Adnow pour Roblox (HttpService) récupère les campagnes côté serveur ; tu affiches la pub dans ton UI (SurfaceGui, billboard) et reportes l’impression. Respecte les règles de contenu Roblox.",
+    downloadUrl: '/integrations/adnow-roblox.zip',
+    downloadLabel: 'Télécharger le ModuleScript',
+    steps: [
+      { title: 'Active les requêtes HTTP', detail: 'Game Settings → Security → Allow HTTP Requests.' },
+      { title: 'Crée un placement Application', detail: 'Récupère ta clé adn_live_….' },
+      {
+        title: 'Intègre',
+        detail: 'Place AdnowService dans ServerScriptService puis :',
+        code: `local Adnow = require(game.ServerScriptService.AdnowService)
+Adnow.Start("adn_live_TA_CLE")
+local ad = Adnow.GetAd()
+if ad then Adnow.ReportImpression(ad.campaignId, player) end`,
+      },
+    ],
+  },
+  {
+    slug: 'telegram',
+    name: 'Telegram',
+    tagline: 'Bot de canal',
+    placementType: 'OTHER',
+    icon: 'MessageSquare',
+    status: 'available',
+    category: 'Communautés',
+    formats: ['Message', 'Bouton'],
+    intro:
+      "Le bot Telegram Adnow (Node, sans dépendance) poste des messages sponsorisés avec bouton dans ton canal ou groupe à intervalle régulier, et reporte les impressions.",
+    downloadUrl: '/integrations/adnow-telegram-bot.zip',
+    downloadLabel: 'Télécharger le bot',
+    steps: [
+      { title: 'Crée un placement Autre', detail: 'Catégorie Telegram.' },
+      { title: 'Crée ton bot', detail: 'Via @BotFather, ajoute-le comme admin de ton canal.' },
+      { title: 'Configure et lance', detail: 'cp .env.example .env (token, chat id, clé) puis npm start.' },
+    ],
+  },
+  {
     slug: 'unreal',
     name: 'Unreal Engine',
     tagline: 'Plugin C++ / Blueprint',

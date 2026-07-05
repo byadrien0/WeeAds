@@ -3,12 +3,12 @@ import { requireUser } from '@/lib/session'
 import { publisherDailySeries, toUtcDay } from '@/lib/stats'
 import { StatCard } from '@/components/dashboard/StatCard'
 import { ReportChart, type ReportPoint } from '@/components/dashboard/ReportChart'
+import { PeriodSelector, parseDays } from '@/components/dashboard/PeriodSelector'
 import { formatCents, formatCompactNumber, formatPercent } from '@/lib/money'
 
-const DAYS = 30
-
-export default async function PublisherReportsPage() {
+export default async function PublisherReportsPage({ searchParams }: { searchParams: { days?: string } }) {
   const user = await requireUser()
+  const DAYS = parseDays(searchParams.days)
   const { placements, stats } = await publisherDailySeries(user.id, DAYS)
 
   const byDay = new Map<string, ReportPoint>()
@@ -53,9 +53,12 @@ export default async function PublisherReportsPage() {
           <h1 className="page-heading-title text-2xl">Rapports</h1>
           <p className="mt-1 text-sm text-muted">Tes performances éditeur sur les {DAYS} derniers jours.</p>
         </div>
-        <a href={`/api/reports/export?scope=publisher&days=${DAYS}`} className="btn btn-secondary">
-          <Download size={15} /> Exporter en CSV
-        </a>
+        <div className="flex items-center gap-3">
+          <PeriodSelector basePath="/dashboard/rapports" days={DAYS} />
+          <a href={`/api/reports/export?scope=publisher&days=${DAYS}`} className="btn btn-secondary">
+            <Download size={15} /> Exporter en CSV
+          </a>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

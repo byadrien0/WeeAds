@@ -1,0 +1,20 @@
+import type { MetadataRoute } from 'next'
+
+/** Manifeste PWA — installe Adnow comme app (écran d'accueil, plein écran). */
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Adnow — Régie publicitaire gaming',
+    short_name: 'Adnow',
+    description: 'Monétise ton serveur, ton site ou ton app, ou lance des campagnes sur le réseau gaming.',
+    start_url: '/dashboard',
+    display: 'standalone',
+    background_color: '#fbfcfa',
+    theme_color: '#06382c',
+    lang: 'fr',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  }
+}

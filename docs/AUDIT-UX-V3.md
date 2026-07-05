@@ -7,6 +7,14 @@
 > LaunchAura.
 >
 > **Priorités** : 🔴 critique (bloque ou fait fuir) · 🟡 important · ⚪ finition
+>
+> **✅ Sprints 1, 2 et 3 (faisable) livrés le 3 juillet 2026.** Un seul chantier
+> reporté et documenté : le **dark mode** — l'architecture de tokens est light-first
+> et ~30 usages de couleurs codées en dur (`bg-white`, `text-deep`, `block-deep`,
+> `bg-mint-soft`) ne basculent pas automatiquement ; le livrer sans une passe design
+> dédiée donnerait un thème sombre aux contrastes cassés. À traiter comme chantier
+> isolé. L'i18n anglais et le push mobile natif restent également hors périmètre
+> immédiat (PWA installable livrée en revanche).
 
 ---
 

@@ -11,6 +11,21 @@ const TIER_LABEL: Record<string, string> = {
   diamond: 'Diamant',
 }
 
+// Paliers de volume (alignés sur lib/boost.ts).
+const TIERS = [
+  { key: 'silver', label: 'Argent', at: 1_000, bonus: '+3 %' },
+  { key: 'gold', label: 'Or', at: 10_000, bonus: '+6 %' },
+  { key: 'platinum', label: 'Platine', at: 100_000, bonus: '+10 %' },
+  { key: 'diamond', label: 'Diamant', at: 1_000_000, bonus: '+15 %' },
+]
+
+function nextTierHint(lifetimeImpressions: number): string | null {
+  const next = TIERS.find((t) => lifetimeImpressions < t.at)
+  if (!next) return null
+  const missing = next.at - lifetimeImpressions
+  return `Palier ${next.label} (${next.bonus}) à ${next.at.toLocaleString('fr-FR')} impressions — il t'en manque ${missing.toLocaleString('fr-FR')}.`
+}
+
 function Bar({ label, value }: { label: string; value: number }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
@@ -33,6 +48,17 @@ export default async function BoostPage() {
     include: { boostProfile: true },
     orderBy: { createdAt: 'desc' },
   })
+
+  // Impressions cumulées par placement (pour le palier suivant).
+  const lifetimeByPlacement = new Map<string, number>()
+  await Promise.all(
+    placements.map(async (p) => {
+      lifetimeByPlacement.set(
+        p.id,
+        await prisma.impression.count({ where: { placementId: p.id, suspectFraud: false } })
+      )
+    })
+  )
 
   return (
     <div className="space-y-6">
@@ -65,6 +91,15 @@ export default async function BoostPage() {
                 </div>
 
                 <div className="mt-4 text-xs text-subtle">Série active : {b?.streakDays ?? 0} jour(s)</div>
+
+                {(() => {
+                  const hint = nextTierHint(lifetimeByPlacement.get(p.id) ?? 0)
+                  return hint ? (
+                    <div className="mt-3 rounded-control bg-mint-soft px-3 py-2 text-xs text-deep">🎯 {hint}</div>
+                  ) : (
+                    <div className="mt-3 rounded-control bg-mint-soft px-3 py-2 text-xs text-deep">🏆 Palier Diamant atteint — bonus de volume maximal.</div>
+                  )
+                })()}
               </div>
             )
           })}

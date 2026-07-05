@@ -1,0 +1,10 @@
+{
+  "name": "adnow-telegram-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot Telegram Adnow — messages sponsorisés dans un canal, rémunérés à l'impression.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=18" }
+}
