@@ -2,55 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard,
-  Gamepad2,
-  Store,
-  Wallet,
-  TrendingUp,
-  BarChart3,
-  Users,
-  Code2,
-  Settings,
-  ShieldCheck,
-  Plug,
-  Zap,
-} from 'lucide-react'
+import { ShieldCheck, Zap } from 'lucide-react'
 import { SpaceSwitcher } from '@/components/dashboard/SpaceSwitcher'
-
-const sections = [
-  {
-    label: 'Pilotage',
-    items: [
-      { href: '/dashboard', label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
-      { href: '/dashboard/rapports', label: 'Rapports', icon: BarChart3 },
-    ],
-  },
-  {
-    label: 'Monétisation',
-    items: [
-      { href: '/dashboard/placements', label: 'Mes placements', icon: Gamepad2 },
-      { href: '/dashboard/marketplace', label: 'Marketplace', icon: Store },
-      { href: '/dashboard/boost', label: 'Boost', icon: TrendingUp },
-      { href: '/dashboard/portefeuille', label: 'Portefeuille', icon: Wallet },
-    ],
-  },
-  {
-    label: 'Croissance',
-    items: [
-      { href: '/dashboard/affiliation', label: 'Affiliation', icon: Users },
-      { href: '/plateformes', label: 'Intégrations', icon: Plug },
-      { href: '/dashboard/developpeurs', label: 'Développeurs', icon: Code2 },
-    ],
-  },
-  {
-    label: 'Compte',
-    items: [
-      // Les notifications vivent dans la cloche topbar (page complète via « Tout voir »).
-      { href: '/dashboard/parametres', label: 'Paramètres', icon: Settings },
-    ],
-  },
-]
+import { publisherSections } from '@/lib/dashboard-nav'
 
 export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
   const pathname = usePathname()
@@ -67,7 +21,7 @@ export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
       <SpaceSwitcher current="publisher" />
 
       <nav className="flex-1 space-y-5 overflow-y-auto">
-        {sections.map((section) => (
+        {publisherSections.map((section) => (
           <div key={section.label}>
             <div className="mb-1.5 px-3 text-[10.5px] font-bold uppercase tracking-[0.09em] text-subtle">
               {section.label}

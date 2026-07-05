@@ -6,6 +6,23 @@ import { writeAuditLog } from '@/lib/audit'
 import { notifyUser } from '@/lib/notifications'
 import { formatCents } from '@/lib/money'
 import { invalidateServingCache } from '@/lib/serving-cache'
+import { generateLinkCode } from '@/lib/crypto'
+import { z } from 'zod'
+
+// Champs éditables (sans impact budgétaire). En DRAFT, tout est modifiable ;
+// en ACTIVE/PAUSED, seuls créa + ciblage + URL (le budget est déjà réservé).
+const editSchema = z.object({
+  name: z.string().trim().min(3).max(80).optional(),
+  headline: z.string().trim().max(120).nullable().optional(),
+  body: z.string().trim().max(400).nullable().optional(),
+  ctaText: z.string().trim().max(40).nullable().optional(),
+  targetUrl: z.string().trim().url().startsWith('http').max(500).optional(),
+  targetCategories: z.array(z.string().trim().max(40)).max(20).optional(),
+  targetCountries: z.array(z.string().trim().length(2)).max(50).optional(),
+  frequencyCapPerUser: z.number().int().min(1).max(100).optional(),
+  hourStart: z.number().int().min(0).max(23).nullable().optional(),
+  hourEnd: z.number().int().min(0).max(23).nullable().optional(),
+})
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions)
@@ -36,6 +53,72 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const body = await req.json().catch(() => ({}))
   const action = body.action
+
+  // Édition des champs (hors budget/enchère). Re-modération si la créa change.
+  if (action === 'edit') {
+    if (!['DRAFT', 'PENDING_REVIEW', 'ACTIVE', 'PAUSED'].includes(campaign.status)) {
+      return NextResponse.json({ error: 'Cette campagne n\'est plus modifiable.' }, { status: 400 })
+    }
+    const parsed = editSchema.safeParse(body.data ?? {})
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Données invalides' }, { status: 400 })
+    }
+    const d = parsed.data
+    // Si le contenu visible change sur une campagne déjà validée, repasser en modération.
+    const creativeChanged =
+      d.headline !== undefined || d.body !== undefined || d.ctaText !== undefined || d.targetUrl !== undefined
+    const needsReview = creativeChanged && (campaign.status === 'ACTIVE' || campaign.status === 'PAUSED')
+
+    const updated = await prisma.campaign.update({
+      where: { id: campaign.id },
+      data: {
+        ...d,
+        ...(needsReview ? { status: 'PENDING_REVIEW' } : {}),
+      },
+    })
+    invalidateServingCache()
+    await writeAuditLog({ actorId: session.user.id, action: 'campaign.edited', targetType: 'Campaign', targetId: campaign.id, meta: { needsReview } })
+    return NextResponse.json({ campaign: updated, needsReview })
+  }
+
+  // Duplication : recrée un brouillon identique (nouveau linkCode).
+  if (action === 'duplicate') {
+    const src = await prisma.campaign.findUnique({ where: { id: campaign.id }, include: { creatives: true } })
+    if (!src) return NextResponse.json({ error: 'Campagne introuvable' }, { status: 404 })
+    const copy = await prisma.campaign.create({
+      data: {
+        advertiserId: src.advertiserId,
+        name: `${src.name} (copie)`,
+        type: src.type,
+        status: 'DRAFT',
+        headline: src.headline,
+        body: src.body,
+        ctaText: src.ctaText,
+        targetUrl: src.targetUrl,
+        linkCode: generateLinkCode(),
+        bidModel: src.bidModel,
+        bidAmountCents: src.bidAmountCents,
+        budgetCents: src.budgetCents,
+        dailyCapCents: src.dailyCapCents,
+        targetPlatformTypes: src.targetPlatformTypes,
+        targetCategories: src.targetCategories,
+        targetCountries: src.targetCountries,
+        frequencyCapPerUser: src.frequencyCapPerUser,
+        hourStart: src.hourStart,
+        hourEnd: src.hourEnd,
+        creatives: {
+          create: src.creatives.map((cr) => ({
+            format: cr.format,
+            assetUrl: cr.assetUrl,
+            textContent: cr.textContent,
+            locale: cr.locale,
+          })),
+        },
+      },
+    })
+    await writeAuditLog({ actorId: session.user.id, action: 'campaign.duplicated', targetType: 'Campaign', targetId: copy.id })
+    return NextResponse.json({ campaign: copy })
+  }
 
   if (action === 'pause' && campaign.status === 'ACTIVE') {
     const updated = await prisma.campaign.update({ where: { id: campaign.id }, data: { status: 'PAUSED' } })

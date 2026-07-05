@@ -170,8 +170,13 @@ model User {
   banned        Boolean   @default(false)
   bannedReason  String?
 
-  totpSecretEnc String?
-  totpEnabled   Boolean   @default(false)
+  totpSecretEnc      String?
+  totpEnabled        Boolean  @default(false)
+  // Codes de récupération 2FA (hashés SHA-256, usage unique).
+  totpRecoveryHashes String[] @default([])
+
+  // Préférences email (RGPD) : digest hebdo des gains.
+  emailDigest Boolean @default(true)
 
   kycStatus    KycStatus @default(NONE)
   kycDataEnc   String?

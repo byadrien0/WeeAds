@@ -99,6 +99,11 @@ function ConnexionForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
               />
+              <div className="mt-1.5 text-right">
+                <Link href="/mot-de-passe-oublie" className="text-xs text-muted underline hover:text-[var(--text)]">
+                  Mot de passe oublié ?
+                </Link>
+              </div>
             </div>
 
             {totpRequired && (

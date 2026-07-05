@@ -5,6 +5,7 @@ import { StatCard } from '@/components/dashboard/StatCard'
 import { CampaignPayButton } from '@/components/dashboard/CampaignPayButton'
 import { CampaignToggleButton } from '@/components/dashboard/CampaignToggleButton'
 import { CampaignCancelButton } from '@/components/dashboard/CampaignCancelButton'
+import { CampaignEditCard } from '@/components/dashboard/CampaignEditCard'
 import { formatCents, formatCompactNumber, formatPercent } from '@/lib/money'
 import { CAMPAIGN_TYPE_LABELS, PLATFORM_LABELS } from '@/lib/platforms'
 import { conversionPostbackUrl } from '@/lib/conversions'
@@ -93,6 +94,20 @@ export default async function CampaignDetailPage({ params }: { params: { id: str
           <p className="mt-3 text-sm text-muted">{joinedPlacements} placement(s) ont rejoint cette campagne.</p>
         </div>
       </div>
+
+      {['DRAFT', 'PENDING_REVIEW', 'ACTIVE', 'PAUSED'].includes(campaign.status) && (
+        <CampaignEditCard
+          campaign={{
+            id: campaign.id,
+            name: campaign.name,
+            headline: campaign.headline,
+            body: campaign.body,
+            ctaText: campaign.ctaText,
+            targetUrl: campaign.targetUrl,
+            frequencyCapPerUser: campaign.frequencyCapPerUser,
+          }}
+        />
+      )}
 
       <div className="card p-6">
         <span className="section-title">Suivi des conversions (postback S2S)</span>

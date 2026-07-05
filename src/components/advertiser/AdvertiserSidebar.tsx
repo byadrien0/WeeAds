@@ -2,41 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard,
-  Megaphone,
-  BarChart3,
-  CreditCard,
-  Plug,
-  Settings,
-  ShieldCheck,
-  Zap,
-} from 'lucide-react'
+import { ShieldCheck, Zap } from 'lucide-react'
 import { SpaceSwitcher } from '@/components/dashboard/SpaceSwitcher'
-
-const sections = [
-  {
-    label: 'Pilotage',
-    items: [
-      { href: '/advertiser', label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
-      { href: '/advertiser/rapports', label: 'Rapports', icon: BarChart3 },
-    ],
-  },
-  {
-    label: 'Diffusion',
-    items: [
-      { href: '/advertiser/campagnes', label: 'Mes campagnes', icon: Megaphone },
-      { href: '/plateformes', label: 'Plateformes', icon: Plug },
-    ],
-  },
-  {
-    label: 'Compte',
-    items: [
-      { href: '/advertiser/facturation', label: 'Facturation & crédit', icon: CreditCard },
-      { href: '/dashboard/parametres', label: 'Paramètres', icon: Settings },
-    ],
-  },
-]
+import { advertiserSections } from '@/lib/dashboard-nav'
 
 export function AdvertiserSidebar({ isStaff }: { isStaff: boolean }) {
   const pathname = usePathname()
@@ -53,7 +21,7 @@ export function AdvertiserSidebar({ isStaff }: { isStaff: boolean }) {
       <SpaceSwitcher current="advertiser" />
 
       <nav className="flex-1 space-y-5 overflow-y-auto">
-        {sections.map((section) => (
+        {advertiserSections.map((section) => (
           <div key={section.label}>
             <div className="mb-1.5 px-3 text-[10.5px] font-bold uppercase tracking-[0.09em] text-subtle">
               {section.label}

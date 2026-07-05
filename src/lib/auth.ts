@@ -6,7 +6,7 @@ import TwitchProvider from 'next-auth/providers/twitch'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit } from '@/lib/rate-limit'
-import { generateReferralCode, decryptSecret } from '@/lib/crypto'
+import { generateReferralCode, decryptSecret, sha256Hex } from '@/lib/crypto'
 import { verifyTotp } from '@/lib/totp'
 
 const providers: NextAuthOptions['providers'] = [
@@ -34,11 +34,23 @@ const providers: NextAuthOptions['providers'] = [
       const valid = await bcrypt.compare(credentials.password, user.passwordHash)
       if (!valid) return null
 
-      // Double authentification : exigée si activée sur le compte.
+      // Double authentification : code TOTP ou code de récupération (usage unique).
       if (user.totpEnabled && user.totpSecretEnc) {
         if (!credentials.totp) throw new Error('TOTP_REQUIRED')
+        const input = credentials.totp.trim()
         const secret = decryptSecret(user.totpSecretEnc)
-        if (!verifyTotp(credentials.totp.trim(), secret)) throw new Error('TOTP_INVALID')
+        if (!verifyTotp(input, secret)) {
+          const recoveryHash = sha256Hex(input.toUpperCase().replace(/\s/g, ''))
+          if (user.totpRecoveryHashes.includes(recoveryHash)) {
+            // Code de récupération valide : consommé immédiatement.
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { totpRecoveryHashes: { set: user.totpRecoveryHashes.filter((h) => h !== recoveryHash) } },
+            })
+          } else {
+            throw new Error('TOTP_INVALID')
+          }
+        }
       }
 
       return {

@@ -51,6 +51,7 @@ export function EmailVerificationCard({ verified }: { verified: boolean }) {
 export function TwoFactorCard({ enabled }: { enabled: boolean }) {
   const router = useRouter()
   const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null)
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -145,7 +146,8 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
                 disabled={loading || code.length !== 6}
                 onClick={async () => {
                   const data = await call('enable', true)
-                  if (data) router.refresh()
+                  if (data?.recoveryCodes) setRecoveryCodes(data.recoveryCodes)
+                  else if (data) router.refresh()
                 }}
               >
                 Confirmer
@@ -178,6 +180,33 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
               Désactiver
             </button>
           </div>
+        </div>
+      )}
+
+      {recoveryCodes && (
+        <div className="mt-4 rounded-control border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4">
+          <p className="text-sm font-semibold text-[var(--warning-ink)]">
+            Codes de récupération — affichés une seule fois, garde-les en lieu sûr
+          </p>
+          <p className="mt-1 text-xs text-[var(--warning-ink)] opacity-80">
+            Chaque code remplace un code 2FA en cas de perte de ton téléphone (usage unique).
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-sm">
+            {recoveryCodes.map((c) => (
+              <code key={c} className="rounded bg-white/60 px-2 py-1 text-center">{c}</code>
+            ))}
+          </div>
+          <button
+            className="btn btn-secondary mt-3 text-xs"
+            onClick={async () => {
+              await navigator.clipboard.writeText(recoveryCodes.join('\n'))
+            }}
+          >
+            Copier les codes
+          </button>
+          <button className="btn btn-primary ml-2 mt-3 text-xs" onClick={() => router.refresh()}>
+            J&apos;ai sauvegardé mes codes
+          </button>
         </div>
       )}
 

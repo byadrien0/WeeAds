@@ -25,12 +25,29 @@ export const metadata: Metadata = {
   description:
     "Adnow connecte annonceurs et créateurs (serveurs de jeux, sites, apps, communautés Discord) : diffusez des campagnes texte, bannière, vidéo ou offre en quelques minutes et monétisez votre audience de façon transparente et sécurisée.",
   robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    siteName: 'Adnow',
+    locale: 'fr_FR',
+  },
+  twitter: { card: 'summary_large_image' },
+}
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Adnow',
+  url: process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow.online',
+  description:
+    'Régie publicitaire pour serveurs de jeux, sites, applications et communautés Discord.',
+  sameAs: [] as string[],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="font-sans antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <SessionProviderWrapper>
           {children}
           <CookieBanner />

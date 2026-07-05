@@ -19,6 +19,7 @@ export function JoinCampaignCard({
     headline: string | null
     body: string | null
     targetCategories: string[]
+    estimatedEarningCents?: number
   }
   eligiblePlacements: Placement[]
 }) {
@@ -62,6 +63,13 @@ export function JoinCampaignCard({
               {c}
             </span>
           ))}
+        </div>
+      )}
+
+      {campaign.estimatedEarningCents !== undefined && campaign.estimatedEarningCents > 0 && (
+        <div className="mt-3 rounded-control bg-mint-soft px-3 py-2 text-sm">
+          <span className="font-bold text-deep">≈ {formatCents(campaign.estimatedEarningCents)}</span>
+          <span className="text-deep/70"> pour toi / {campaign.bidModel === 'CPM' ? '1000 impressions' : 'clic'} (boost inclus)</span>
         </div>
       )}
 

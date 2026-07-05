@@ -2,8 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import crypto from 'crypto'
 import { generateTotpSecret, verifyTotp, totpAuthUrl } from '@/lib/totp'
-import { encryptSecret, decryptSecret } from '@/lib/crypto'
+import { encryptSecret, decryptSecret, sha256Hex } from '@/lib/crypto'
+
+/** 8 codes de récupération à usage unique (affichés une seule fois). */
+function generateRecoveryCodes(): { codes: string[]; hashes: string[] } {
+  const codes = Array.from({ length: 8 }, () => {
+    const raw = crypto.randomBytes(4).toString('hex').toUpperCase()
+    return `${raw.slice(0, 4)}-${raw.slice(4)}`
+  })
+  return { codes, hashes: codes.map((c) => sha256Hex(c)) }
+}
 import { totpCodeSchema } from '@/lib/validation'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { writeAuditLog } from '@/lib/audit'
@@ -50,9 +60,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Code invalide — vérifie l\'heure de ton téléphone.' }, { status: 400 })
     }
 
-    await prisma.user.update({ where: { id: user.id }, data: { totpEnabled: true } })
+    const { codes, hashes } = generateRecoveryCodes()
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { totpEnabled: true, totpRecoveryHashes: hashes },
+    })
     await writeAuditLog({ actorId: user.id, action: '2fa.enabled', targetType: 'User', targetId: user.id })
-    return NextResponse.json({ ok: true })
+    // Les codes sont renvoyés UNE SEULE FOIS — seuls les hashes sont stockés.
+    return NextResponse.json({ ok: true, recoveryCodes: codes })
   }
 
   if (action === 'disable') {
@@ -69,7 +84,7 @@ export async function POST(req: NextRequest) {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { totpEnabled: false, totpSecretEnc: null },
+      data: { totpEnabled: false, totpSecretEnc: null, totpRecoveryHashes: [] },
     })
     await writeAuditLog({ actorId: user.id, action: '2fa.disabled', targetType: 'User', targetId: user.id })
     return NextResponse.json({ ok: true })
