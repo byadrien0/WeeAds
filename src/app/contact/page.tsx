@@ -61,7 +61,7 @@ export default function ContactPage() {
               </div>
               <div className="section-title mt-4">{c.title}</div>
               <p className="mt-2 text-sm leading-relaxed text-muted">{c.desc}</p>
-              <a href={c.action.href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--mint-strong)] hover:underline">
+              <a href={c.action.href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--mint-text)] hover:underline">
                 {c.action.label} <ArrowRight size={14} />
               </a>
             </div>

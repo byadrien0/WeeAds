@@ -39,7 +39,7 @@ function Card({ integration }: { integration: Integration }) {
           <span key={f} className="badge text-[11px]">{f}</span>
         ))}
       </div>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--mint-strong)]">
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--mint-text)]">
         Guide d’installation <ArrowRight size={14} />
       </span>
     </Link>

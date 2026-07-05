@@ -117,7 +117,7 @@ export default function FaqPage() {
                   <details key={item.q} className="card group p-0">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
                       {item.q}
-                      <span className="text-[var(--mint-strong)] transition-transform group-open:rotate-45">+</span>
+                      <span className="text-[var(--mint-text)] transition-transform group-open:rotate-45">+</span>
                     </summary>
                     <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{item.a}</p>
                   </details>

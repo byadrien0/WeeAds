@@ -5,6 +5,7 @@ import { StatCard } from '@/components/dashboard/StatCard'
 import { RegenerateKeyButton } from '@/components/dashboard/RegenerateKeyButton'
 import { LiveIntegrationTest } from '@/components/dashboard/LiveIntegrationTest'
 import { AutoFillSettings } from '@/components/dashboard/AutoFillSettings'
+import { PlacementSettings } from '@/components/dashboard/PlacementSettings'
 import { PLATFORM_LABELS } from '@/lib/platforms'
 import { Eye, MousePointerClick, TrendingUp } from 'lucide-react'
 import { formatCompactNumber } from '@/lib/money'
@@ -95,6 +96,8 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         enabled={placement.autoFillEnabled}
         minBidCents={placement.autoFillMinBidCents}
       />
+
+      <PlacementSettings placementId={placement.id} name={placement.name} webhookUrl={placement.webhookUrl} />
 
       <div className="card p-6">
         <span className="section-title">Clé API</span>

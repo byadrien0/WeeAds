@@ -44,7 +44,7 @@ export function AutoFillSettings({
     <div className="card p-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <Zap size={16} className="text-[var(--mint-strong)]" />
+          <Zap size={16} className="text-[var(--mint-text)]" />
           <span className="section-title">Auto-fill — revenu passif</span>
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">

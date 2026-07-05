@@ -65,7 +65,7 @@ export default async function AdvertiserOverviewPage() {
       <div className="card p-6">
         <div className="flex items-center justify-between">
           <span className="section-title">Dernières campagnes</span>
-          <Link href="/advertiser/campagnes" className="text-xs text-[var(--mint-strong)]">
+          <Link href="/advertiser/campagnes" className="text-xs text-[var(--mint-text)]">
             Voir tout <ArrowRight size={12} className="inline" />
           </Link>
         </div>
@@ -99,7 +99,7 @@ export default async function AdvertiserOverviewPage() {
               {campaigns.map((c) => (
                 <tr key={c.id}>
                   <td className="py-3">
-                    <Link href={`/advertiser/campagnes/${c.id}`} className="font-medium hover:text-[var(--mint-strong)]">
+                    <Link href={`/advertiser/campagnes/${c.id}`} className="font-medium hover:text-[var(--mint-text)]">
                       {c.name}
                     </Link>
                   </td>

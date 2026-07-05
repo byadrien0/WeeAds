@@ -89,7 +89,7 @@ export function NotificationBell() {
         <div className="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-card border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-md)]">
           <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
             <span className="section-title text-sm">Notifications</span>
-            <Link href="/dashboard/notifications" className="text-xs text-[var(--mint-strong)] hover:underline" onClick={() => setOpen(false)}>
+            <Link href="/dashboard/notifications" className="text-xs text-[var(--mint-text)] hover:underline" onClick={() => setOpen(false)}>
               Tout voir
             </Link>
           </div>

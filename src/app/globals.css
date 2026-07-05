@@ -25,6 +25,8 @@
   --mint: #2be4a0;
   --mint-soft: #d9f9ec;
   --mint-strong: #0ec27f;
+  /* Menthe assez sombre pour du TEXTE sur blanc (contraste WCAG AA ≈ 4.5:1). */
+  --mint-text: #087a53;
   --deep: #06382c;
   --deep-hover: #0a4b3b;
   --lilac: #b8b0f8;

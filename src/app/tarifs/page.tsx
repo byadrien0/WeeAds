@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Check, ArrowRight } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
+import { PricingSimulator } from '@/components/marketing/PricingSimulator'
 
 export const metadata = { title: 'Tarifs' }
 
@@ -63,6 +64,14 @@ export default function TarifsPage() {
                 Créer un placement <ArrowRight size={16} />
               </Link>
             </div>
+          </div>
+
+          <div className="mx-auto mt-16 max-w-4xl">
+            <div className="mb-6 text-center">
+              <span className="eyebrow">Estime en direct</span>
+              <h2 className="page-heading-title mt-4 text-3xl">Combien tu peux gagner ou toucher</h2>
+            </div>
+            <PricingSimulator />
           </div>
         </div>
       </main>

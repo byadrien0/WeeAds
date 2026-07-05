@@ -32,9 +32,9 @@ export async function POST(req: NextRequest) {
 
     const wallet = await prisma.wallet.findUnique({
       where: { id: row.walletId },
-      include: { user: { select: { email: true, emailVerified: true, name: true } } },
+      include: { user: { select: { email: true, emailVerified: true, name: true, emailDigest: true } } },
     })
-    if (!wallet?.user.email || !wallet.user.emailVerified) continue
+    if (!wallet?.user.email || !wallet.user.emailVerified || !wallet.user.emailDigest) continue
 
     const ok = await sendMail(
       wallet.user.email,

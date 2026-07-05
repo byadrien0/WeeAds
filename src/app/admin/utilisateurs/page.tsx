@@ -1,14 +1,39 @@
+import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { UserActions } from '@/components/admin/UserActions'
+import { AdminSearch } from '@/components/admin/AdminSearch'
+import type { Prisma } from '@prisma/client'
 
-export default async function AdminUsersPage() {
-  const users = await prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 100 })
+const PAGE_SIZE = 50
+
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: { q?: string; page?: string }
+}) {
+  const q = (searchParams.q || '').trim()
+  const page = Math.max(1, parseInt(searchParams.page || '1', 10) || 1)
+
+  const where: Prisma.UserWhereInput = q
+    ? { OR: [{ email: { contains: q, mode: 'insensitive' } }, { name: { contains: q, mode: 'insensitive' } }] }
+    : {}
+
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({ where, orderBy: { createdAt: 'desc' }, take: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE }),
+    prisma.user.count({ where }),
+  ])
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
     <div className="space-y-6">
-      <h1 className="page-heading-title text-2xl">Utilisateurs</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-heading-title text-2xl">Utilisateurs</h1>
+        <span className="text-sm text-muted">{total} compte(s)</span>
+      </div>
 
-      <div className="card overflow-hidden">
+      <AdminSearch placeholder="Rechercher par email ou nom…" basePath="/admin/utilisateurs" />
+
+      <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] text-left text-xs text-subtle">
@@ -31,9 +56,30 @@ export default async function AdminUsersPage() {
                 <td className="p-4">{u.role !== 'SUPER_ADMIN' && <UserActions userId={u.id} banned={u.banned} />}</td>
               </tr>
             ))}
+            {users.length === 0 && (
+              <tr><td colSpan={5} className="p-8 text-center text-muted">Aucun utilisateur trouvé.</td></tr>
+            )}
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between text-sm">
+          <Link
+            href={`/admin/utilisateurs?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
+            className={`btn btn-ghost text-xs ${page <= 1 ? 'pointer-events-none opacity-40' : ''}`}
+          >
+            ← Précédent
+          </Link>
+          <span className="text-xs text-subtle">Page {page} / {totalPages}</span>
+          <Link
+            href={`/admin/utilisateurs?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
+            className={`btn btn-ghost text-xs ${page >= totalPages ? 'pointer-events-none opacity-40' : ''}`}
+          >
+            Suivant →
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

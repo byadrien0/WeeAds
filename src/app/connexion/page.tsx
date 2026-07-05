@@ -132,7 +132,7 @@ function ConnexionForm() {
 
         <p className="mt-6 text-center text-sm text-muted">
           Pas encore de compte ?{' '}
-          <Link href="/inscription" className="font-semibold text-[var(--mint-strong)] hover:underline">
+          <Link href="/inscription" className="font-semibold text-[var(--mint-text)] hover:underline">
             Créer un compte
           </Link>
         </p>

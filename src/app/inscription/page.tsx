@@ -130,7 +130,7 @@ function InscriptionForm() {
 
         <p className="mt-4 text-center text-sm text-muted">
           Déjà un compte ?{' '}
-          <Link href="/connexion" className="font-semibold text-[var(--mint-strong)] hover:underline">
+          <Link href="/connexion" className="font-semibold text-[var(--mint-text)] hover:underline">
             Se connecter
           </Link>
         </p>

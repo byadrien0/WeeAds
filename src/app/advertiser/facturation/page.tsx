@@ -95,7 +95,7 @@ export default async function BillingPage({
                     </div>
                     <div className="flex items-center gap-2">
                       {d.status === 'PAID' && (
-                        <a href={`/advertiser/facturation/facture/${d.id}`} className="text-xs font-semibold text-[var(--mint-strong)] hover:underline">
+                        <a href={`/advertiser/facturation/facture/${d.id}`} className="text-xs font-semibold text-[var(--mint-text)] hover:underline">
                           Facture
                         </a>
                       )}

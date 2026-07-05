@@ -1,6 +1,7 @@
 import { requireUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { EmailVerificationCard, TwoFactorCard, KycCard } from '@/components/dashboard/SecuritySettings'
+import { EmailPrefsCard, DeleteAccountCard } from '@/components/dashboard/AccountSettings'
 
 export default async function SettingsPage({ searchParams }: { searchParams: { email?: string; staff2fa?: string } }) {
   const sessionUser = await requireUser()
@@ -51,21 +52,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: { e
       <EmailVerificationCard verified={Boolean(user.emailVerified)} />
       <TwoFactorCard enabled={user.totpEnabled} />
       <KycCard status={user.kycStatus} note={user.kycNote} />
+      <EmailPrefsCard emailDigest={user.emailDigest} />
 
       <div className="card p-6">
         <span className="section-title">Confidentialité & légal</span>
         <p className="mt-2 text-sm text-muted">
           Consulte nos{' '}
-          <a href="/legal/confidentialite" className="text-[var(--mint-strong)] underline">
+          <a href="/legal/confidentialite" className="text-[var(--mint-text)] underline">
             engagements RGPD
           </a>{' '}
           ou nos{' '}
-          <a href="/legal/cgu" className="text-[var(--mint-strong)] underline">
+          <a href="/legal/cgu" className="text-[var(--mint-text)] underline">
             conditions d&apos;utilisation
           </a>
-          . Pour exporter ou supprimer tes données : <a href="mailto:legal@adnow.online" className="underline">legal@adnow.online</a>.
+          .
         </p>
       </div>
+
+      <DeleteAccountCard />
     </div>
   )
 }
