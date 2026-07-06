@@ -64,6 +64,27 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Blocage anti-fraude : aucun retrait tant qu'un signal de fraude HIGH non
+  // résolu pèse sur l'un des placements du compte (le staff doit lever le doute).
+  const ownedPlacements = await prisma.placement.findMany({
+    where: { userId: user.id },
+    select: { id: true },
+  })
+  if (ownedPlacements.length > 0) {
+    const activeSignal = await prisma.fraudSignal.findFirst({
+      where: { placementId: { in: ownedPlacements.map((p) => p.id) }, severity: 'HIGH', resolvedAt: null },
+    })
+    if (activeSignal) {
+      return NextResponse.json(
+        {
+          error: 'Retrait temporairement bloqué : une vérification anti-fraude est en cours sur ton compte.',
+          code: 'FRAUD_HOLD',
+        },
+        { status: 403 }
+      )
+    }
+  }
+
   const wallet = await prisma.wallet.findUnique({ where: { userId: session.user.id } })
   if (!wallet || wallet.balanceCents < parsed.data.amountCents) {
     return NextResponse.json({ error: 'Solde insuffisant.' }, { status: 400 })

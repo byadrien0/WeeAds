@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { verifyAndConsumeToken } from '@/lib/launcher-token'
 import { computeCpmImpressionCostCents, computePublisherEarningCents } from '@/lib/revenue'
 import { isQuarantined, QUARANTINE_DAYS } from '@/lib/fraud'
+import { isSelfDealing, earningsMustBeHeld } from '@/lib/security'
 import { checkRateLimit, clientIpFromHeaders } from '@/lib/rate-limit'
 
 // L'impression est reportée depuis la WebView du launcher (origine tierce) :
@@ -41,23 +42,43 @@ export async function POST(req: NextRequest) {
 
   const [campaign, placement] = await Promise.all([
     prisma.campaign.findUnique({ where: { id: result.campaignId } }),
-    prisma.placement.findUnique({ where: { id: result.placementId } }),
+    prisma.placement.findUnique({
+      where: { id: result.placementId },
+      include: { user: { select: { banned: true, emailVerified: true } } },
+    }),
   ])
 
   if (!campaign || !placement) return NextResponse.json({ error: 'Ressource introuvable.' }, { status: 404 })
+  // Compte banni ou placement suspendu : plus aucune facturation ni crédit.
+  if (placement.user.banned || placement.status === 'SUSPENDED' || placement.status === 'REJECTED') {
+    return j({ ok: true, credited: false })
+  }
   if (campaign.status !== 'ACTIVE' || campaign.spentCents >= campaign.budgetCents) {
     // Jeton valide mais campagne clôturée entre-temps : impression non facturée.
     return j({ ok: true, credited: false })
   }
 
+  // Anti auto-dealing : un jeton forgé pourrait viser sa propre campagne. On
+  // enregistre alors l'impression comme non facturable (aucun crédit).
+  const selfDealing = isSelfDealing(placement.userId, campaign.advertiserId)
+
   // Coût théorique de l'impression (lecture potentiellement périmée — la garde
   // budget définitive est appliquée atomiquement en base ci-dessous).
   const wantedCostCents =
-    campaign.bidModel === 'CPM' ? Math.round(computeCpmImpressionCostCents(campaign.bidAmountCents)) : 0
+    !selfDealing && campaign.bidModel === 'CPM'
+      ? Math.round(computeCpmImpressionCostCents(campaign.bidAmountCents))
+      : 0
 
   const boost = await prisma.boostProfile.findUnique({ where: { placementId: placement.id } })
   const quarantined = wantedCostCents > 0 ? await isQuarantined(placement.id) : false
-  const heldUntil = quarantined ? new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000) : null
+  // Rétention des gains : signal de fraude, email non vérifié, ou placement en
+  // rodage (les 14 premiers jours) → gains bloqués jusqu'à vérification.
+  const { hold: held } = earningsMustBeHeld({
+    placementCreatedAt: placement.createdAt,
+    ownerEmailVerified: Boolean(placement.user.emailVerified),
+    quarantined,
+  })
+  const heldUntil = held ? new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000) : null
 
   // Toute la comptabilité (dépense annonceur + impression + crédit éditeur) est
   // atomique : soit tout est enregistré, soit rien. Empêche la divergence
@@ -92,7 +113,7 @@ export async function POST(req: NextRequest) {
         placementId: placement.id,
         ref: `launcher:${result.nonce.slice(0, 16)}`,
         costCents,
-        suspectFraud: false,
+        suspectFraud: selfDealing,
       },
     })
 
@@ -102,7 +123,7 @@ export async function POST(req: NextRequest) {
       if (wallet && earningCents > 0) {
         await tx.wallet.update({
           where: { id: wallet.id },
-          data: quarantined
+          data: held
             ? { pendingCents: { increment: earningCents } }
             : { balanceCents: { increment: earningCents } },
         })
@@ -111,10 +132,10 @@ export async function POST(req: NextRequest) {
             walletId: wallet.id,
             type: 'EARNING',
             amountCents: earningCents,
-            reason: quarantined
+            reason: held
               ? `Pub launcher — ${placement.name} (vérification en cours)`
               : `Pub launcher — ${placement.name}`,
-            held: quarantined,
+            held,
             heldUntil,
           },
         })

@@ -10,6 +10,7 @@ import {
   BATCH_REF_VELOCITY_LIMIT,
   DAILY_REF_VELOCITY_LIMIT,
 } from '@/lib/fraud'
+import { isSelfDealing, earningsMustBeHeld, originAllowed } from '@/lib/security'
 
 // CORS : le SDK web reporte les impressions depuis les sites des éditeurs.
 const CORS = {
@@ -33,6 +34,15 @@ export async function POST(req: NextRequest) {
   if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: CORS })
 
   const { placement } = auth
+
+  // Verrouillage par domaine (placements Site web) : si des origines autorisées
+  // sont configurées, la clé publique n'est acceptée que depuis ces domaines —
+  // empêche l'usage d'une clé volée depuis un autre site.
+  if (placement.type === 'WEBSITE' && placement.allowedOrigins.length > 0) {
+    if (!originAllowed(placement.allowedOrigins, req.headers.get('origin'), req.headers.get('referer'))) {
+      return NextResponse.json({ error: 'Origine non autorisée pour ce placement.' }, { status: 403, headers: CORS })
+    }
+  }
 
   const body = await req.json().catch(() => null)
   const parsed = apiImpressionSchema.safeParse(body)
@@ -106,6 +116,11 @@ export async function POST(req: NextRequest) {
   for (const event of events) {
     const campaign = campaignsById.get(event.campaignId)
     if (!campaign || !joinedIds.has(event.campaignId)) {
+      rejected++
+      continue
+    }
+    // Anti auto-dealing : on ne facture jamais sa propre campagne sur son placement.
+    if (isSelfDealing(placement.userId, campaign.advertiserId)) {
       rejected++
       continue
     }
@@ -183,9 +198,17 @@ export async function POST(req: NextRequest) {
     })
   }
 
-  // Crédit éditeur — en quarantaine (pendingCents + held) si le placement est signalé.
+  // Rétention des gains : signal de fraude, email non vérifié, ou placement en
+  // rodage (14 j) → gains bloqués jusqu'à vérification.
+  const { hold: held } = earningsMustBeHeld({
+    placementCreatedAt: placement.createdAt,
+    ownerEmailVerified: Boolean(placement.user.emailVerified),
+    quarantined,
+  })
+
+  // Crédit éditeur — retenu (pendingCents + held) si nécessaire.
   if (wallet && totalEarningCents > 0) {
-    if (quarantined) {
+    if (held) {
       const heldUntil = new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000)
       await prisma.$transaction([
         prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { increment: totalEarningCents } } }),

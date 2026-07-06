@@ -4,6 +4,7 @@ import { hashIp, sha256Hex } from '@/lib/crypto'
 import { clientIpFromHeaders, checkRateLimit } from '@/lib/rate-limit'
 import { computePublisherEarningCents } from '@/lib/revenue'
 import { isQuarantined, QUARANTINE_DAYS } from '@/lib/fraud'
+import { isSelfDealing, earningsMustBeHeld } from '@/lib/security'
 
 /**
  * Redirection trackée d'un clic de campagne.
@@ -25,7 +26,35 @@ export async function GET(req: NextRequest, { params }: { params: { code: string
 
   // Anti double-clic : 1 clic facturable / IP / campagne / 10 s.
   const allowed = await checkRateLimit(`click:${sha256Hex(`${ipHash}:${campaign.id}`)}`, 1, 10_000)
-  const suspectFraud = !allowed
+
+  const placement = placementId
+    ? await prisma.placement.findUnique({
+        where: { id: placementId },
+        include: { boostProfile: true, user: { select: { banned: true, emailVerified: true } } },
+      })
+    : null
+
+  // Anti-fabrication : un clic crédité DOIT correspondre à une impression réellement
+  // servie récemment pour ce couple (campagne, placement). Sans impression préalable,
+  // le clic est considéré frauduleux (URL rejouée à la main / bot).
+  let hasRecentImpression = true
+  if (placement) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    const imp = await prisma.impression.findFirst({
+      where: { campaignId: campaign.id, placementId: placement.id, createdAt: { gte: since } },
+      select: { id: true },
+    })
+    hasRecentImpression = Boolean(imp)
+  }
+
+  // Un clic est suspect (donc non facturé) si :
+  //  - double-clic (rate limit), OU
+  //  - auto-dealing (placement du même compte que l'annonceur), OU
+  //  - placement bloqué (banni/suspendu/non actif), OU
+  //  - aucune impression préalable (fabrication).
+  const selfDealing = placement ? isSelfDealing(placement.userId, campaign.advertiserId) : false
+  const placementBlocked = placement ? placement.user.banned || placement.status !== 'ACTIVE' : false
+  const suspectFraud = !allowed || selfDealing || (placement ? placementBlocked || !hasRecentImpression : false)
 
   // Facturation : campagne ACTIVE uniquement, plafonnée au budget restant
   // et au plafond journalier s'il est défini.
@@ -44,10 +73,6 @@ export async function GET(req: NextRequest, { params }: { params: { code: string
     }
     costCents = Math.min(campaign.bidAmountCents, budgetLeft, dailyLeft)
   }
-
-  const placement = placementId
-    ? await prisma.placement.findUnique({ where: { id: placementId }, include: { boostProfile: true } })
-    : null
 
   await prisma.click.create({
     data: {
@@ -72,7 +97,12 @@ export async function GET(req: NextRequest, { params }: { params: { code: string
       const earning = computePublisherEarningCents(costCents, placement.boostProfile?.multiplier ?? 1)
       if (wallet && earning > 0) {
         const quarantined = await isQuarantined(placement.id)
-        if (quarantined) {
+        const { hold: held } = earningsMustBeHeld({
+          placementCreatedAt: placement.createdAt,
+          ownerEmailVerified: Boolean(placement.user.emailVerified),
+          quarantined,
+        })
+        if (held) {
           const heldUntil = new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000)
           await prisma.$transaction([
             prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { increment: earning } } }),

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { registerSchema } from '@/lib/validation'
 import { checkRateLimit, clientIpFromHeaders } from '@/lib/rate-limit'
 import { generateReferralCode } from '@/lib/crypto'
+import { isDisposableEmail } from '@/lib/security'
 
 export async function POST(req: NextRequest) {
   const ip = clientIpFromHeaders(req.headers)
@@ -19,6 +20,14 @@ export async function POST(req: NextRequest) {
   }
 
   const { name, email, password, referralCode } = parsed.data
+
+  // Anti-comptes jetables : refuse les domaines d'emails temporaires.
+  if (isDisposableEmail(email)) {
+    return NextResponse.json(
+      { error: 'Adresse email jetable non autorisée. Utilise une adresse permanente.' },
+      { status: 400 }
+    )
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) {

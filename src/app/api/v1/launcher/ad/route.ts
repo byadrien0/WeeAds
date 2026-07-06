@@ -51,6 +51,8 @@ export async function POST(req: NextRequest) {
 
   const eligible = candidates.filter((c) => {
     if (c.spentCents >= c.budgetCents) return false
+    // Anti auto-dealing : ne jamais servir sa propre campagne sur son placement.
+    if (c.advertiserId === placement.userId) return false
     if (!withinServingHours(c.hourStart, c.hourEnd, now)) return false
     if (c.targetCountries.length > 0) {
       if (!placement.countryCode) return false

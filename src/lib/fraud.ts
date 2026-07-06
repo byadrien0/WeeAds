@@ -14,6 +14,9 @@ export const DAILY_REF_VELOCITY_LIMIT = 200
 export const CTR_ANOMALY_THRESHOLD = 0.15
 export const CTR_ANOMALY_MIN_IMPRESSIONS = 1000
 
+/** Nb de signaux HIGH non résolus déclenchant la suspension automatique du placement. */
+export const AUTO_SUSPEND_HIGH_SIGNALS = 3
+
 export async function recordFraudSignal(
   placementId: string,
   type: string,
@@ -27,9 +30,25 @@ export async function recordFraudSignal(
   })
   if (existing) return existing
 
-  return prisma.fraudSignal.create({
+  const signal = await prisma.fraudSignal.create({
     data: { placementId, type, severity, meta: meta as object | undefined },
   })
+
+  // Suspension automatique : au-delà de N signaux HIGH non résolus, le placement
+  // est coupé (plus aucune diffusion ni crédit) jusqu'à revue par le staff.
+  if (severity === 'HIGH') {
+    const highCount = await prisma.fraudSignal.count({
+      where: { placementId, severity: 'HIGH', resolvedAt: null },
+    })
+    if (highCount >= AUTO_SUSPEND_HIGH_SIGNALS) {
+      await prisma.placement.updateMany({
+        where: { id: placementId, status: { not: 'SUSPENDED' } },
+        data: { status: 'SUSPENDED' },
+      })
+    }
+  }
+
+  return signal
 }
 
 /**

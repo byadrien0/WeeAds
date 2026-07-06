@@ -265,6 +265,11 @@ model Placement {
   language    String?  @default("fr")
   lastSeenAt  DateTime?
 
+  // Domaines autorisés à reporter des impressions avec la clé publique de ce
+  // placement (placements Site web). Vide = pas encore verrouillé. Rempli =
+  // seules ces origines sont acceptées → empêche le vol de clé publique.
+  allowedOrigins String[] @default([])
+
   // Auto-fill : adhésion automatique aux campagnes éligibles (revenu passif).
   autoFillEnabled     Boolean @default(false)
   autoFillMinBidCents Int? // enchère CPM minimale acceptée (centimes / 1000 imp.)
