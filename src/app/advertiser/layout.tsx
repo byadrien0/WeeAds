@@ -1,7 +1,6 @@
 import { requireUser } from '@/lib/session'
 import { AdvertiserSidebar } from '@/components/advertiser/AdvertiserSidebar'
 import { DashboardTopbar } from '@/components/dashboard/DashboardTopbar'
-import { advertiserSections } from '@/lib/dashboard-nav'
 
 const STAFF_ROLES = ['SUPPORT', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN']
 
@@ -16,7 +15,7 @@ export default async function AdvertiserLayout({ children }: { children: React.R
         <DashboardTopbar
           userName={user.name || user.email || 'Utilisateur'}
           balanceCents={user.wallet?.balanceCents ?? 0}
-          sections={advertiserSections}
+          variant="advertiser"
           isStaff={isStaff}
         />
         <main className="flex-1 p-4 sm:p-6">{children}</main>

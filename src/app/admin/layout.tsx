@@ -2,6 +2,10 @@ import Link from 'next/link'
 import { LayoutDashboard, Megaphone, Users, Gamepad2, Banknote, ScrollText, Flag, Zap, ShieldAlert } from 'lucide-react'
 import { requireStaff } from '@/lib/session'
 
+// Le back-office affiche des données de modération temps réel : jamais de
+// pré-rendu statique au build (sinon snapshots périmés + accès DB au build).
+export const dynamic = 'force-dynamic'
+
 const nav = [
   { href: '/admin', label: "Vue d'ensemble", icon: LayoutDashboard },
   { href: '/admin/campagnes', label: 'Modération campagnes', icon: Megaphone },

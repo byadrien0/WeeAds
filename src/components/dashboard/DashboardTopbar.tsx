@@ -4,19 +4,21 @@ import { signOut } from 'next-auth/react'
 import { LogOut } from 'lucide-react'
 import { formatCents } from '@/lib/money'
 import { NotificationBell } from '@/components/dashboard/NotificationBell'
-import { MobileNav, type NavSection } from '@/components/dashboard/MobileNav'
+import { MobileNav } from '@/components/dashboard/MobileNav'
+import { publisherSections, advertiserSections } from '@/lib/dashboard-nav'
 
 export function DashboardTopbar({
   userName,
   balanceCents,
-  sections,
+  variant,
   isStaff,
 }: {
   userName: string
   balanceCents: number
-  sections: NavSection[]
+  variant: 'publisher' | 'advertiser'
   isStaff: boolean
 }) {
+  const sections = variant === 'advertiser' ? advertiserSections : publisherSections
   return (
     <header className="flex h-16 items-center justify-between border-b border-[var(--border)] px-4 sm:px-6">
       <div className="flex items-center gap-2">

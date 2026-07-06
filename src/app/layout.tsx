@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
 import { CookieBanner } from '@/components/CookieBanner'
 import { SessionProviderWrapper } from '@/components/SessionProviderWrapper'
+import { ToastProvider } from '@/components/Toast'
 import './globals.css'
 
 const inter = Inter({
@@ -54,8 +55,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <SessionProviderWrapper>
-          {children}
-          <CookieBanner />
+          <ToastProvider>
+            {children}
+            <CookieBanner />
+          </ToastProvider>
         </SessionProviderWrapper>
       </body>
     </html>

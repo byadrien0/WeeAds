@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendMail, brandedEmailHtml } from '@/lib/email'
 import { formatCents } from '@/lib/money'
+import { runCron } from '@/lib/cron'
 
 /**
  * Digest hebdomadaire éditeur — « le moment de paie ».
@@ -9,11 +10,7 @@ import { formatCents } from '@/lib/money'
  * ayant gagné de l'argent sur 7 jours un récapitulatif de ses gains.
  */
 export async function POST(req: NextRequest) {
-  const secret = req.headers.get('x-cron-secret')
-  if (!secret || secret !== process.env.CRON_SECRET) {
-    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
-  }
-
+  return runCron('weekly-digest', req, async () => {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow.online'
 
@@ -51,5 +48,6 @@ export async function POST(req: NextRequest) {
     if (ok) sent++
   }
 
-  return NextResponse.json({ ok: true, eligible: earnings.length, sent })
+    return { eligible: earnings.length, sent }
+  })
 }

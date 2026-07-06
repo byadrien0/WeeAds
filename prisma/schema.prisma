@@ -401,6 +401,9 @@ model Conversion {
   ipHash     String?
   createdAt  DateTime @default(now())
 
+  // Déduplication forte : une conversion (même ref) ne compte qu'une fois par campagne.
+  // Postgres autorise plusieurs NULL → les postbacks sans ref ne sont pas dédupliqués.
+  @@unique([campaignId, ref])
   @@index([campaignId, createdAt])
 }
 
@@ -508,6 +511,14 @@ model RateLimit {
   key         String   @unique
   count       Int      @default(0)
   windowStart DateTime @default(now())
+}
+
+// Idempotence des webhooks Stripe : Stripe garantit une livraison « au moins une fois »,
+// donc chaque event.id n'est traité qu'une seule fois (l'insert échoue sur rejeu).
+model StripeEvent {
+  id          String   @id // event.id fourni par Stripe (evt_...)
+  type        String
+  processedAt DateTime @default(now())
 }
 
 model FeatureFlag {

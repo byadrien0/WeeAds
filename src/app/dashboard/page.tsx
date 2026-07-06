@@ -3,6 +3,7 @@ import { Gamepad2, Megaphone, MousePointerClick, Eye, ArrowRight } from 'lucide-
 import { requireUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { StatCard } from '@/components/dashboard/StatCard'
+import { OnboardingChecklist } from '@/components/dashboard/OnboardingChecklist'
 import { formatCompactNumber } from '@/lib/money'
 
 export default async function DashboardOverviewPage() {
@@ -22,6 +23,8 @@ export default async function DashboardOverviewPage() {
         <h1 className="page-heading-title text-2xl">Vue d'ensemble</h1>
         <p className="mt-1 text-sm text-muted">Ton activité annonceur et éditeur, en un coup d'œil.</p>
       </div>
+
+      <OnboardingChecklist hasPlacement={placementsCount > 0} hasImpression={impressions > 0} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Placements actifs" value={String(placementsCount)} icon={Gamepad2} />

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { authenticatePlacement } from '@/lib/api-auth'
 import { signImpressionToken } from '@/lib/launcher-token'
 import { withinServingHours } from '@/lib/serving-cache'
+import { pickWeightedByBid } from '@/lib/auction'
 
 /**
  * Pont launcher — renvoie UNE publicité à afficher sur l'écran de démarrage,
@@ -20,14 +21,21 @@ export async function POST(req: NextRequest) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'
   const now = new Date()
 
-  // Heartbeat : active le placement au premier appel.
-  await prisma.placement.update({
-    where: { id: placement.id },
-    data: {
-      lastSeenAt: now,
-      status: placement.status === 'PENDING' ? 'ACTIVE' : placement.status,
-    },
-  })
+  // Heartbeat throttlé : sur le chemin chaud (un appel par démarrage de
+  // launcher), on n'écrit `lastSeenAt` que lors de l'activation initiale ou si
+  // la dernière vue date de plus de HEARTBEAT_MS — évite une écriture DB par
+  // impression servie.
+  const HEARTBEAT_MS = 2 * 60 * 1000
+  const stale = !placement.lastSeenAt || now.getTime() - placement.lastSeenAt.getTime() > HEARTBEAT_MS
+  if (placement.status === 'PENDING' || stale) {
+    await prisma.placement.update({
+      where: { id: placement.id },
+      data: {
+        lastSeenAt: now,
+        status: placement.status === 'PENDING' ? 'ACTIVE' : placement.status,
+      },
+    })
+  }
 
   const candidates = await prisma.campaign.findMany({
     where: {
@@ -55,8 +63,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ad: null })
   }
 
-  // Enchère simple : la campagne la mieux-disante est déjà en tête (orderBy).
-  const campaign = eligible[0]
+  // Sélection pondérée par l'enchère plutôt que « toujours la mieux-disante » :
+  // les campagnes à forte enchère restent favorisées, mais les autres sont aussi
+  // diffusées (pas de famine) et la rotation évite la fatigue publicitaire
+  // (un même écran ne voit pas indéfiniment la même pub).
+  const campaign = pickWeightedByBid(eligible)
   const creative = campaign.creatives.find((cr) => cr.format === 'VIDEO' || cr.format === 'IMAGE_BANNER') ?? campaign.creatives[0]
 
   const token = signImpressionToken(campaign.id, placement.id)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X, Zap } from 'lucide-react'
@@ -19,6 +19,20 @@ export function MobileNav({ sections, isStaff }: { sections: NavSection[]; isSta
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
+  // Fermeture au clavier (Échap) + blocage du défilement de fond quand ouvert.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open])
+
   return (
     <div className="md:hidden">
       <button onClick={() => setOpen(true)} className="btn btn-ghost px-2" aria-label="Ouvrir le menu">
@@ -26,7 +40,7 @@ export function MobileNav({ sections, isStaff }: { sections: NavSection[]; isSta
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu de navigation">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg-elevated)] p-4">
             <div className="mb-5 flex items-center justify-between">

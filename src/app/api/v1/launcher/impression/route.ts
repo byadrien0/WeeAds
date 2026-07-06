@@ -50,58 +50,79 @@ export async function POST(req: NextRequest) {
     return j({ ok: true, credited: false })
   }
 
-  const costCents =
-    campaign.bidModel === 'CPM'
-      ? Math.min(Math.round(computeCpmImpressionCostCents(campaign.bidAmountCents)), campaign.budgetCents - campaign.spentCents)
-      : 0
+  // Coût théorique de l'impression (lecture potentiellement périmée — la garde
+  // budget définitive est appliquée atomiquement en base ci-dessous).
+  const wantedCostCents =
+    campaign.bidModel === 'CPM' ? Math.round(computeCpmImpressionCostCents(campaign.bidAmountCents)) : 0
 
   const boost = await prisma.boostProfile.findUnique({ where: { placementId: placement.id } })
-  const earningCents = computePublisherEarningCents(costCents, boost?.multiplier ?? 1)
-  const quarantined = costCents > 0 ? await isQuarantined(placement.id) : false
+  const quarantined = wantedCostCents > 0 ? await isQuarantined(placement.id) : false
+  const heldUntil = quarantined ? new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000) : null
 
-  await prisma.impression.create({
-    data: {
-      campaignId: campaign.id,
-      placementId: placement.id,
-      ref: `launcher:${result.nonce.slice(0, 16)}`,
-      costCents,
-      suspectFraud: false,
-    },
-  })
+  // Toute la comptabilité (dépense annonceur + impression + crédit éditeur) est
+  // atomique : soit tout est enregistré, soit rien. Empêche la divergence
+  // dépense/crédit et la surdépense du budget en cas d'appels concurrents.
+  const credited = await prisma.$transaction(async (tx) => {
+    let costCents = 0
 
-  if (costCents > 0) {
-    await prisma.campaign.update({ where: { id: campaign.id }, data: { spentCents: { increment: costCents } } })
-    if (campaign.spentCents + costCents >= campaign.budgetCents) {
-      await prisma.campaign.updateMany({ where: { id: campaign.id, status: 'ACTIVE' }, data: { status: 'COMPLETED' } })
+    if (wantedCostCents > 0) {
+      // Incrément conditionnel : n'augmente spentCents que si le budget restant
+      // le permet réellement (garde anti-surdépense côté SQL, pas côté lecture).
+      const applied = await tx.campaign.updateMany({
+        where: {
+          id: campaign.id,
+          status: 'ACTIVE',
+          spentCents: { lte: campaign.budgetCents - wantedCostCents },
+        },
+        data: { spentCents: { increment: wantedCostCents } },
+      })
+      if (applied.count === 1) {
+        costCents = wantedCostCents
+        // Clôture la campagne si le budget est désormais épuisé.
+        await tx.campaign.updateMany({
+          where: { id: campaign.id, status: 'ACTIVE', spentCents: { gte: campaign.budgetCents } },
+          data: { status: 'COMPLETED' },
+        })
+      }
     }
-  }
 
-  const wallet = await prisma.wallet.findUnique({ where: { userId: placement.userId } })
-  if (wallet && earningCents > 0) {
-    if (quarantined) {
-      const heldUntil = new Date(Date.now() + QUARANTINE_DAYS * 24 * 60 * 60 * 1000)
-      await prisma.$transaction([
-        prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { increment: earningCents } } }),
-        prisma.ledgerEntry.create({
+    await tx.impression.create({
+      data: {
+        campaignId: campaign.id,
+        placementId: placement.id,
+        ref: `launcher:${result.nonce.slice(0, 16)}`,
+        costCents,
+        suspectFraud: false,
+      },
+    })
+
+    if (costCents > 0) {
+      const earningCents = computePublisherEarningCents(costCents, boost?.multiplier ?? 1)
+      const wallet = await tx.wallet.findUnique({ where: { userId: placement.userId } })
+      if (wallet && earningCents > 0) {
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: quarantined
+            ? { pendingCents: { increment: earningCents } }
+            : { balanceCents: { increment: earningCents } },
+        })
+        await tx.ledgerEntry.create({
           data: {
             walletId: wallet.id,
             type: 'EARNING',
             amountCents: earningCents,
-            reason: `Pub launcher — ${placement.name} (vérification en cours)`,
-            held: true,
+            reason: quarantined
+              ? `Pub launcher — ${placement.name} (vérification en cours)`
+              : `Pub launcher — ${placement.name}`,
+            held: quarantined,
             heldUntil,
           },
-        }),
-      ])
-    } else {
-      await prisma.$transaction([
-        prisma.wallet.update({ where: { id: wallet.id }, data: { balanceCents: { increment: earningCents } } }),
-        prisma.ledgerEntry.create({
-          data: { walletId: wallet.id, type: 'EARNING', amountCents: earningCents, reason: `Pub launcher — ${placement.name}` },
-        }),
-      ])
+        })
+      }
     }
-  }
 
-  return j({ ok: true, credited: costCents > 0 })
+    return costCents > 0
+  })
+
+  return j({ ok: true, credited })
 }
