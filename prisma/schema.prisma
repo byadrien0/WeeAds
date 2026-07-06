@@ -401,9 +401,9 @@ model Conversion {
   ipHash     String?
   createdAt  DateTime @default(now())
 
-  // Déduplication forte : une conversion (même ref) ne compte qu'une fois par campagne.
-  // Postgres autorise plusieurs NULL → les postbacks sans ref ne sont pas dédupliqués.
-  @@unique([campaignId, ref])
+  // NB : la déduplication (campaignId, ref) est appliquée au niveau applicatif
+  // (cf. api/v1/conversions). Une contrainte unique DB pourra être ajoutée plus
+  // tard via une migration dédiée (après nettoyage des doublons historiques).
   @@index([campaignId, createdAt])
 }
 

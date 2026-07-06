@@ -255,7 +255,7 @@ Réalisé dans cette passe (build vert, `tsc`/`lint` propres, 15 tests unitaires
 **Intégrité 🔴 — fait**
 - ✅ Impression 100 % atomique (dépense + impression + crédit dans un seul `$transaction`) — `impression/route.ts`.
 - ✅ Garde budget atomique conditionnelle (`updateMany` avec `spentCents <= budget - cost`) → surdépense impossible.
-- ✅ Dédup conversions par contrainte unique `@@unique([campaignId, ref])` + gestion P2002 — schéma + `conversions/route.ts`.
+- ✅ Dédup conversions au niveau applicatif (`conversions/route.ts`). ⏳ Contrainte unique DB `(campaignId, ref)` **différée** : nécessite une migration dédiée après nettoyage des doublons historiques en prod (déploiement sûr sans suppression de données).
 - ✅ Idempotence webhook Stripe : `PENDING→PAID` conditionnel atomique + table `StripeEvent` (trace best-effort post-traitement, jamais avant).
 
 **Robustesse 🟠 — fait**

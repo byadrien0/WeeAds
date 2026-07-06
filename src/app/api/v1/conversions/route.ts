@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { timingSafeEqualHex, hashIp } from '@/lib/crypto'
 import { checkRateLimit, clientIpFromHeaders } from '@/lib/rate-limit'
@@ -34,18 +33,16 @@ async function handle(req: NextRequest) {
   const valueEuros = parseFloat(q.get('value') || '')
   const valueCents = Number.isFinite(valueEuros) && valueEuros >= 0 ? Math.round(valueEuros * 100) : null
 
-  // Déduplication forte par ref via la contrainte unique (campaignId, ref) :
-  // deux postbacks concurrents portant le même ref ne créent qu'une conversion.
-  try {
-    await prisma.conversion.create({
-      data: { campaignId, ref, valueCents, ipHash: hashIp(ip) },
-    })
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      return NextResponse.json({ ok: true, duplicate: true })
-    }
-    throw err
+  // Déduplication par ref (niveau applicatif) : une même conversion (même id de
+  // commande) ne compte qu'une fois.
+  if (ref) {
+    const existing = await prisma.conversion.findFirst({ where: { campaignId, ref } })
+    if (existing) return NextResponse.json({ ok: true, duplicate: true })
   }
+
+  await prisma.conversion.create({
+    data: { campaignId, ref, valueCents, ipHash: hashIp(ip) },
+  })
 
   return NextResponse.json({ ok: true })
 }
