@@ -112,7 +112,7 @@ export default async function CampaignDetailPage({ params }: { params: { id: str
       <div className="card p-6">
         <span className="section-title">Suivi des conversions (postback S2S)</span>
         <p className="mt-2 text-sm text-muted">
-          Appelle cette URL depuis ton serveur à chaque conversion (achat, inscription…) après un clic Adnow.
+          Appelle cette URL depuis ton serveur à chaque conversion (achat, inscription…) après un clic WeeAds.
           Remplace <code>{'{ID_COMMANDE}'}</code> par ton identifiant unique (déduplication automatique) et{' '}
           <code>{'{MONTANT_EUROS}'}</code> par la valeur de la conversion (optionnel).
         </p>

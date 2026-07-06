@@ -37,7 +37,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       campaign.advertiserId,
       `Campagne approuvée — ${campaign.name}`,
       'Ta campagne est en ligne',
-      `<p>Bonne nouvelle : « <strong>${campaign.name}</strong> » a passé la modération et est diffusée sur le réseau Adnow.</p><p>Suis ses performances en temps réel depuis tes rapports.</p>`
+      `<p>Bonne nouvelle : « <strong>${campaign.name}</strong> » a passé la modération et est diffusée sur le réseau WeeAds.</p><p>Suis ses performances en temps réel depuis tes rapports.</p>`
     )
     await writeAuditLog({ actorId: staff.id, action: 'campaign.approved', targetType: 'Campaign', targetId: campaign.id })
 

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 
 export const runtime = 'edge'
-export const alt = 'Adnow — la régie publicitaire des créateurs gaming'
+export const alt = 'WeeAds — la régie publicitaire des créateurs gaming'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -24,7 +24,7 @@ export default function OgImage() {
           <div style={{ width: 56, height: 56, borderRadius: 16, background: '#06382c', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2be4a0', fontSize: 34, fontWeight: 800 }}>
             ⚡
           </div>
-          <div style={{ fontSize: 40, fontWeight: 800, color: '#0c110e' }}>Adnow</div>
+          <div style={{ fontSize: 40, fontWeight: 800, color: '#0c110e' }}>WeeAds</div>
         </div>
         <div style={{ fontSize: 68, fontWeight: 800, color: '#0c110e', lineHeight: 1.05, letterSpacing: -2, maxWidth: 900 }}>
           Ton audience vaut de l&apos;argent.{' '}

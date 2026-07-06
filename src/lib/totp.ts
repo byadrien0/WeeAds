@@ -73,6 +73,6 @@ export function verifyTotp(code: string, secret: string): boolean {
 }
 
 export function totpAuthUrl(secret: string, accountLabel: string): string {
-  const issuer = 'Adnow'
+  const issuer = 'WeeAds'
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(accountLabel)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&period=${PERIOD_SECONDS}&digits=${DIGITS}`
 }

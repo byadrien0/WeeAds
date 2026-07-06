@@ -10,25 +10,25 @@ const channels = [
     icon: MessageCircle,
     title: 'Support éditeurs & annonceurs',
     desc: 'Question sur un placement, une campagne, un paiement ou une intégration.',
-    action: { label: 'support@adnow.online', href: 'mailto:support@adnow.online' },
+    action: { label: 'support@weeads.com', href: 'mailto:support@weeads.com' },
   },
   {
     icon: Megaphone,
     title: 'Demandes commerciales',
     desc: 'Campagne sur mesure, sponsoring, pack d’audience ou partenariat.',
-    action: { label: 'partenariats@adnow.online', href: 'mailto:partenariats@adnow.online' },
+    action: { label: 'partenariats@weeads.com', href: 'mailto:partenariats@weeads.com' },
   },
   {
     icon: ShieldAlert,
     title: 'Signalement & modération',
     desc: 'Publicité inappropriée, fraude suspectée ou abus — traité en priorité.',
-    action: { label: 'abuse@adnow.online', href: 'mailto:abuse@adnow.online' },
+    action: { label: 'abuse@weeads.com', href: 'mailto:abuse@weeads.com' },
   },
   {
     icon: Mail,
     title: 'Légal & confidentialité',
     desc: 'Exercice de tes droits RGPD, questions juridiques, autorités.',
-    action: { label: 'legal@adnow.online', href: 'mailto:legal@adnow.online' },
+    action: { label: 'legal@weeads.com', href: 'mailto:legal@weeads.com' },
   },
 ]
 

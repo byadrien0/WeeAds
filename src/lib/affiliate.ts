@@ -5,7 +5,7 @@ const ADVERTISER_REFERRAL_RATE = 0.05
 
 /**
  * Credits referrer commissions for referred users' activity within [since, now).
- * Commissions are funded by Adnow's own margin — never deducted from the referred user's earnings.
+ * Commissions are funded by WeeAds's own margin — never deducted from the referred user's earnings.
  * Intended to run once per period (e.g. daily cron); the window should match the run interval to
  * avoid double-crediting the same activity.
  */

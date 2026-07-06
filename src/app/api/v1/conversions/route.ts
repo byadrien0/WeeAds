@@ -6,7 +6,7 @@ import { conversionToken } from '@/lib/conversions'
 
 /**
  * Postback de conversion S2S — l'annonceur notifie une conversion (achat,
- * inscription…) après un clic Adnow. URL signée par campagne, affichée sur
+ * inscription…) après un clic WeeAds. URL signée par campagne, affichée sur
  * la page de la campagne :
  *   POST/GET /api/v1/conversions?c=<campaignId>&t=<token>&ref=<id>&value=<euros>
  */

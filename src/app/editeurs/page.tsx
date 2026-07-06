@@ -26,7 +26,7 @@ export default function EditeursPage() {
               Monétise ton serveur, ton site ou ta communauté
             </h1>
             <p className="mt-4 max-w-xl text-muted">
-              Adnow rémunère chaque impression et chaque clic légitime, avec un système de boost qui augmente ton
+              WeeAds rémunère chaque impression et chaque clic légitime, avec un système de boost qui augmente ton
               taux de rémunération selon ta performance et ta régularité.
             </p>
             <Link href="/inscription?role=editeur" className="btn btn-primary mt-8 h-12 px-6">

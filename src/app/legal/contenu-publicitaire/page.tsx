@@ -7,7 +7,7 @@ export default function ContenuPublicitairePage() {
       <p className="legal-updated">Dernière mise à jour : à compléter lors de la mise en production</p>
 
       <p>
-        Toute campagne diffusée sur Adnow doit respecter les règles suivantes. Le non-respect de cette politique
+        Toute campagne diffusée sur WeeAds doit respecter les règles suivantes. Le non-respect de cette politique
         entraîne le refus ou le retrait immédiat de la campagne, sans remboursement du budget déjà consommé.
       </p>
 
@@ -33,14 +33,14 @@ export default function ContenuPublicitairePage() {
       <h2>3. Modération</h2>
       <p>
         Chaque campagne passe par une revue avant diffusion (automatisée et, en cas de doute, manuelle par
-        l'équipe Adnow). Adnow peut également retirer une campagne déjà active si un signalement ou une analyse
+        l'équipe WeeAds). WeeAds peut également retirer une campagne déjà active si un signalement ou une analyse
         ultérieure révèle un manquement à la présente politique.
       </p>
 
       <h2>4. Signalement</h2>
       <p>
         Tout éditeur ou utilisateur peut signaler une campagne suspecte depuis son tableau de bord ou par email à{' '}
-        <a href="mailto:abuse@adnow.online">abuse@adnow.online</a>.
+        <a href="mailto:abuse@weeads.com">abuse@weeads.com</a>.
       </p>
     </>
   )

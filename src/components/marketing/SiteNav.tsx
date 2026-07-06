@@ -17,7 +17,7 @@ export function SiteNav() {
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-deep">
             <Zap className="text-mint" size={17} />
           </span>
-          Adnow
+          WeeAds
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

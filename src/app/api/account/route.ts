@@ -43,7 +43,7 @@ export async function DELETE() {
   await prisma.user.update({
     where: { id: userId },
     data: {
-      email: `${anon}@deleted.adnow.online`,
+      email: `${anon}@deleted.weeads.com`,
       name: 'Compte supprimé',
       username: null,
       passwordHash: null,

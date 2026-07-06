@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
-const CONSENT_KEY = 'adnow_cookie_consent'
+const CONSENT_KEY = 'weeads_cookie_consent'
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false)

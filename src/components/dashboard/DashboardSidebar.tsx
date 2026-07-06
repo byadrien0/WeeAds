@@ -15,7 +15,7 @@ export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
           <Zap size={14} className="text-mint" />
         </span>
-        Adnow
+        WeeAds
       </Link>
 
       <SpaceSwitcher current="publisher" />

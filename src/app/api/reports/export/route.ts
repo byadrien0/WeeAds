@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse('﻿' + csv, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="adnow-rapport-${scope}-${days}j.csv"`,
+      'Content-Disposition': `attachment; filename="weeads-rapport-${scope}-${days}j.csv"`,
     },
   })
 }

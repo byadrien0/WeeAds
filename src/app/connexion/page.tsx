@@ -65,7 +65,7 @@ function ConnexionForm() {
     >
       <div>
         <h1 className="page-heading-title text-3xl">Connexion</h1>
-        <p className="mt-1.5 text-sm text-muted">Accède à ton tableau de bord Adnow.</p>
+        <p className="mt-1.5 text-sm text-muted">Accède à ton tableau de bord WeeAds.</p>
 
         <div className="mt-7">
           <OAuthButtons callbackUrl={callbackUrl} />

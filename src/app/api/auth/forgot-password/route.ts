@@ -32,10 +32,10 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'
     await sendMail(
       parsed.data.email,
-      'Réinitialise ton mot de passe Adnow',
+      'Réinitialise ton mot de passe WeeAds',
       brandedEmailHtml(
         'Réinitialisation du mot de passe',
-        '<p>Tu as demandé à réinitialiser ton mot de passe Adnow. Ce lien expire dans 1 heure. Si tu n\'es pas à l\'origine de cette demande, ignore cet email.</p>',
+        '<p>Tu as demandé à réinitialiser ton mot de passe WeeAds. Ce lien expire dans 1 heure. Si tu n\'es pas à l\'origine de cette demande, ignore cet email.</p>',
         { label: 'Choisir un nouveau mot de passe', url: `${baseUrl}/reinitialiser?token=${token}` }
       )
     ).catch(() => {})

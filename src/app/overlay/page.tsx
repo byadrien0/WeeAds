@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 
 /**
  * Overlay stream (OBS / Twitch) — source navigateur transparente.
- * URL : /overlay?key=adn_live_…[&seconds=20][&every=600]
+ * URL : /overlay?key=wa_live_…[&seconds=20][&every=600]
  *   seconds : durée d'affichage d'une pub (défaut 20 s)
  *   every   : intervalle entre deux pubs (défaut 600 s)
  * Fond transparent, bandeau bas centré, rotation des campagnes, impression
@@ -34,7 +34,7 @@ function OverlayInner() {
   const refRef = useRef('')
 
   useEffect(() => {
-    if (!apiKey.startsWith('adn_live_')) return
+    if (!apiKey.startsWith('wa_live_') && !apiKey.startsWith('adn_live_')) return
     refRef.current = `obs-${Math.random().toString(36).slice(2, 12)}`
 
     async function refresh() {
@@ -89,9 +89,9 @@ function OverlayInner() {
       {/* Fond transparent pour OBS : neutralise le fond du design system. */}
       <style>{`html, body { background: transparent !important; }`}</style>
 
-      {!apiKey.startsWith('adn_live_') && (
+      {!apiKey.startsWith('wa_live_') && !apiKey.startsWith('adn_live_') && (
         <div style={{ fontFamily: 'system-ui', background: '#fff', color: '#a32626', padding: 16, borderRadius: 12, maxWidth: 460, margin: '24px auto', fontSize: 14 }}>
-          Paramètre <code>?key=adn_live_…</code> manquant — colle l&apos;URL complète fournie avec ton
+          Paramètre <code>?key=wa_live_…</code> manquant — colle l&apos;URL complète fournie avec ton
           placement (type « Autre », catégorie Twitch) dans une source navigateur OBS.
         </div>
       )}
@@ -124,7 +124,7 @@ function OverlayInner() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ width: 7, height: 7, borderRadius: 99, background: '#2be4a0' }} />
               <span style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.55 }}>
-                Sponsorisé · Adnow
+                Sponsorisé · WeeAds
               </span>
             </div>
             <div style={{ fontWeight: 700, fontSize: 16, marginTop: 3 }}>{ad.headline}</div>

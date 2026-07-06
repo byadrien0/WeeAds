@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
-  Adnow design system — direction "clair néon".
+  WeeAds design system — direction "clair néon".
   Encre (presque noir vert), menthe néon, vert profond, lilas.
   Light-first : le site public ET les dashboards partagent ces tokens.
 */
@@ -184,7 +184,7 @@ body {
   letter-spacing: -0.03em;
 }
 
-/* Surlignage menthe façon marqueur — la signature visuelle Adnow */
+/* Surlignage menthe façon marqueur — la signature visuelle WeeAds */
 .highlight-mint {
   background: var(--mint);
   color: var(--deep);

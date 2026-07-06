@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       {
         price_data: {
           currency: 'eur',
-          product_data: { name: 'Crédit publicitaire Adnow' },
+          product_data: { name: 'Crédit publicitaire WeeAds' },
           unit_amount: parsed.data.amountCents,
         },
         quantity: 1,

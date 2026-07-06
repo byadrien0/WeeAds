@@ -9,7 +9,7 @@ export default function CgvPage() {
       <h2>1. Champ d'application</h2>
       <p>
         Les présentes conditions générales de vente (« CGV ») s'appliquent à tout achat de campagne publicitaire
-        réalisé par un Annonceur sur la plateforme Adnow. Elles complètent les{' '}
+        réalisé par un Annonceur sur la plateforme WeeAds. Elles complètent les{' '}
         <a href="/legal/cgu">conditions générales d'utilisation</a>.
       </p>
 
@@ -30,13 +30,13 @@ export default function CgvPage() {
       <p>
         Le paiement s'effectue en ligne par carte bancaire via notre prestataire de paiement Stripe, au moment de
         la création ou du rechargement d'une campagne. Les données bancaires ne transitent jamais par les serveurs
-        d'Adnow et sont traitées exclusivement par Stripe, certifié PCI-DSS.
+        d'WeeAds et sont traitées exclusivement par Stripe, certifié PCI-DSS.
       </p>
 
       <h2>4. Validation et diffusion des campagnes</h2>
       <p>
         Toute campagne est soumise à une revue de conformité (automatisée et/ou manuelle) avant passage au statut
-        « active ». Adnow se réserve le droit de refuser une campagne non conforme à la{' '}
+        « active ». WeeAds se réserve le droit de refuser une campagne non conforme à la{' '}
         <a href="/legal/contenu-publicitaire">politique de contenu publicitaire</a>, auquel cas les sommes déjà
         engagées sont intégralement remboursées.
       </p>

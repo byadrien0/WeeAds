@@ -4,7 +4,7 @@ import { authenticatePlacement } from '@/lib/api-auth'
 
 /**
  * Résumé de monétisation d'un placement launcher — consommé par LaunchAura
- * pour afficher un petit visuel de stats (les stats détaillées restent sur Adnow).
+ * pour afficher un petit visuel de stats (les stats détaillées restent sur WeeAds).
  */
 export async function GET(req: NextRequest) {
   const auth = await authenticatePlacement(req)

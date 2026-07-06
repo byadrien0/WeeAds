@@ -29,7 +29,7 @@ export async function POST() {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'
   const verifyUrl = `${baseUrl}/api/auth/verify-email?token=${token}`
-  const sent = await sendMail(user.email, 'Vérifie ton adresse email — Adnow', verificationEmailHtml(verifyUrl))
+  const sent = await sendMail(user.email, 'Vérifie ton adresse email — WeeAds', verificationEmailHtml(verifyUrl))
 
   return NextResponse.json({ ok: true, sent })
 }

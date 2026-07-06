@@ -35,7 +35,7 @@ export function CampaignPreview({
             <span className="text-[#ffaa00]">[Pub]</span> <span className="text-[#55ffff]">{title}</span>
           </p>
           <p className="text-[#dddddd]">{text}</p>
-          <p className="text-[#55ff55] underline">➜ {cta} : adnow.link/xxxx</p>
+          <p className="text-[#55ff55] underline">➜ {cta} : weeads.link/xxxx</p>
         </div>
       </div>
     )
@@ -50,7 +50,7 @@ export function CampaignPreview({
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint font-bold text-deep">A</div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#5865f2]">
-                Adnow <span className="ml-1 rounded bg-[#5865f2] px-1 py-px text-[9px] font-bold uppercase text-white">app</span>
+                WeeAds <span className="ml-1 rounded bg-[#5865f2] px-1 py-px text-[9px] font-bold uppercase text-white">app</span>
               </p>
               <div className="mt-1 rounded border-l-4 border-[#2be4a0] bg-[#2b2d31] p-3">
                 {assetUrl && type !== 'TEXT' && (
@@ -86,7 +86,7 @@ export function CampaignPreview({
               {cta}
             </span>
           </div>
-          <span className="ml-auto shrink-0 self-start text-[9px] uppercase tracking-wide text-[#999]">Sponsorisé · Adnow</span>
+          <span className="ml-auto shrink-0 self-start text-[9px] uppercase tracking-wide text-[#999]">Sponsorisé · WeeAds</span>
         </div>
       </div>
     </div>

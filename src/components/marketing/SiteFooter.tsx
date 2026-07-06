@@ -38,7 +38,7 @@ export function SiteFooter() {
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mint">
                 <Zap className="text-deep" size={17} />
               </span>
-              Adnow
+              WeeAds
             </div>
             <p className="text-muted mt-4 max-w-sm text-sm leading-relaxed">
               La régie publicitaire qui connecte annonceurs et créateurs de serveurs de jeux, sites, apps et
@@ -69,12 +69,12 @@ export function SiteFooter() {
 
         <div className="mt-12 select-none overflow-hidden" aria-hidden="true">
           <div className="font-display text-[clamp(64px,14vw,180px)] font-bold leading-[0.85] tracking-tight text-[rgba(43,228,160,0.14)]">
-            Adnow
+            WeeAds
           </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-[rgba(242,250,246,0.14)] pt-6 text-xs text-[rgba(242,250,246,0.5)] sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Adnow. Tous droits réservés.</span>
+          <span>© {new Date().getFullYear()} WeeAds. Tous droits réservés.</span>
           <span>Fait pour les créateurs de communautés gaming.</span>
         </div>
       </div>

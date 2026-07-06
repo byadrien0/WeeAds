@@ -31,10 +31,10 @@ export default function DevelopersPage() {
 
           <div className="max-w-2xl space-y-14">
             <div>
-              <h1 className="page-heading-title text-3xl">API Adnow</h1>
+              <h1 className="page-heading-title text-3xl">API WeeAds</h1>
               <p className="mt-3 text-muted">
                 Une API REST générique et des webhooks signés te permettent de connecter n'importe quel jeu, site
-                ou app à Adnow — sans plugin dédié à installer. Crée d'abord un{' '}
+                ou app à WeeAds — sans plugin dédié à installer. Crée d'abord un{' '}
                 <Link href="/dashboard/placements/nouveau" className="text-[var(--brand)] underline">
                   placement
                 </Link>{' '}
@@ -48,7 +48,7 @@ export default function DevelopersPage() {
                 Toutes les requêtes utilisent ta clé API en en-tête <code>Authorization</code>. Ne l'expose jamais
                 côté client (navigateur, code source public).
               </p>
-              <Code>{`Authorization: Bearer adn_live_xxxxxxxxxxxxxxxxxxxx`}</Code>
+              <Code>{`Authorization: Bearer wa_live_xxxxxxxxxxxxxxxxxxxx`}</Code>
             </section>
 
             <section>
@@ -57,16 +57,16 @@ export default function DevelopersPage() {
                 Envoie un ping régulier (toutes les 5-10 minutes) pour activer ton placement et améliorer ton
                 score de régularité (boost).
               </p>
-              <Code>{`curl -X POST https://adnow.online/api/v1/ping \\
-  -H "Authorization: Bearer adn_live_xxx" \\
+              <Code>{`curl -X POST https://weeads.com/api/v1/ping \\
+  -H "Authorization: Bearer wa_live_xxx" \\
   -H "Content-Type: application/json" \\
   -d '{"playerCount": 42, "version": "1.20.4"}'`}</Code>
             </section>
 
             <section>
               <h2 className="section-title text-lg">Récupérer les campagnes actives</h2>
-              <Code>{`GET https://adnow.online/api/v1/campaigns
-Authorization: Bearer adn_live_xxx
+              <Code>{`GET https://weeads.com/api/v1/campaigns
+Authorization: Bearer wa_live_xxx
 
 # Réponse
 {
@@ -77,7 +77,7 @@ Authorization: Bearer adn_live_xxx
       "headline": "Rejoins le serveur SkyWars !",
       "body": "Nouvelle saison disponible.",
       "ctaText": "Jouer",
-      "trackedUrl": "https://adnow.online/r/abc123?p=placementId",
+      "trackedUrl": "https://weeads.com/r/abc123?p=placementId",
       "creatives": []
     }
   ]
@@ -94,8 +94,8 @@ Authorization: Bearer adn_live_xxx
                 Envoie un événement par affichage réel de la campagne, avec un identifiant pseudonymisé du
                 joueur/visiteur (<code>ref</code>) — jamais son adresse IP ou son email en clair.
               </p>
-              <Code>{`POST https://adnow.online/api/v1/impressions
-Authorization: Bearer adn_live_xxx
+              <Code>{`POST https://weeads.com/api/v1/impressions
+Authorization: Bearer wa_live_xxx
 Content-Type: application/json
 
 {
@@ -109,7 +109,7 @@ Content-Type: application/json
               <h2 className="section-title text-lg">Suivi des clics</h2>
               <p className="mt-2 text-sm text-muted">
                 Le suivi des clics est automatique : redirige simplement l'utilisateur vers <code>trackedUrl</code>{' '}
-                fourni par l'API. Adnow enregistre le clic puis redirige vers la vraie destination.
+                fourni par l'API. WeeAds enregistre le clic puis redirige vers la vraie destination.
               </p>
             </section>
 
@@ -119,8 +119,8 @@ Content-Type: application/json
                 Configure une URL de webhook sur ton placement pour être notifié en temps réel plutôt que de
                 sonder l'API. Chaque requête est signée en HMAC-SHA256.
               </p>
-              <Code>{`X-Adnow-Signature: <hmac_sha256(body, ton_secret_webhook)>
-X-Adnow-Event: campaign.available
+              <Code>{`X-WeeAds-Signature: <hmac_sha256(body, ton_secret_webhook)>
+X-WeeAds-Event: campaign.available
 
 {"event":"campaign.available","payload":{"campaignId":"clx123"},"ts":1732000000000}`}</Code>
             </section>
@@ -131,35 +131,35 @@ X-Adnow-Event: campaign.available
               <p className="mt-4 text-sm font-medium">Minecraft (plugin Java / Spigot-Paper)</p>
               <Code>{`HttpClient client = HttpClient.newHttpClient();
 HttpRequest req = HttpRequest.newBuilder()
-  .uri(URI.create("https://adnow.online/api/v1/campaigns"))
+  .uri(URI.create("https://weeads.com/api/v1/campaigns"))
   .header("Authorization", "Bearer " + apiKey)
   .GET().build();
 HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
 // Parse le JSON puis Bukkit.broadcastMessage(campaign.headline)`}</Code>
 
               <p className="mt-4 text-sm font-medium">FiveM (Lua)</p>
-              <Code>{`PerformHttpRequest('https://adnow.online/api/v1/campaigns', function(status, body)
+              <Code>{`PerformHttpRequest('https://weeads.com/api/v1/campaigns', function(status, body)
   local data = json.decode(body)
   -- diffuser data.campaigns[1] dans le chat ou un affichage in-game
 end, 'GET', '', { ['Authorization'] = 'Bearer ' .. apiKey })`}</Code>
 
               <p className="mt-4 text-sm font-medium">Site web (widget JS)</p>
               <Code>{`<script>
-  fetch('https://adnow.online/api/v1/campaigns', {
-    headers: { Authorization: 'Bearer adn_live_xxx' }
+  fetch('https://weeads.com/api/v1/campaigns', {
+    headers: { Authorization: 'Bearer wa_live_xxx' }
   })
     .then(r => r.json())
     .then(({ campaigns }) => {
       if (!campaigns[0]) return
-      const el = document.getElementById('adnow-slot')
+      const el = document.getElementById('weeads-slot')
       el.innerHTML = \`<a href="\${campaigns[0].trackedUrl}">\${campaigns[0].headline}</a>\`
     })
 </script>
-<div id="adnow-slot"></div>`}</Code>
+<div id="weeads-slot"></div>`}</Code>
 
               <p className="mt-4 text-sm font-medium">Discord (bot Node.js)</p>
-              <Code>{`const res = await fetch('https://adnow.online/api/v1/campaigns', {
-  headers: { Authorization: \`Bearer \${process.env.ADNOW_API_KEY}\` },
+              <Code>{`const res = await fetch('https://weeads.com/api/v1/campaigns', {
+  headers: { Authorization: \`Bearer \${process.env.WEEADS_API_KEY}\` },
 })
 const { campaigns } = await res.json()
 if (campaigns[0]) channel.send(\`📢 \${campaigns[0].headline} — \${campaigns[0].trackedUrl}\`)`}</Code>

@@ -1,10 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import * as Icons from 'lucide-react'
-import { ArrowRight, ArrowLeft, Plug, Download } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Plug, Download, Clock, Gauge, Zap, CheckCircle2, ExternalLink } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
-import { INTEGRATIONS, getIntegration } from '@/lib/integrations-catalog'
+import { INTEGRATIONS, getIntegration, INSTALL_LABELS } from '@/lib/integrations-catalog'
+
+const DIFFICULTY_TONE: Record<string, string> = {
+  facile: 'badge-success',
+  moyen: 'badge-warning',
+  avancé: 'badge-info',
+}
 
 export function generateStaticParams() {
   return INTEGRATIONS.map((i) => ({ slug: i.slug }))
@@ -46,7 +52,19 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
                 <p className="text-muted mt-1">{integration.tagline}</p>
               </div>
             </div>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className={`badge ${DIFFICULTY_TONE[integration.difficulty] ?? 'badge-info'}`}>
+                <Gauge size={12} /> {integration.difficulty}
+              </span>
+              <span className="badge badge-brand">
+                {integration.install === 'turnkey' ? <Zap size={12} /> : <Plug size={12} />}{' '}
+                {INSTALL_LABELS[integration.install]}
+              </span>
+              <span className="badge">
+                <Clock size={12} /> {integration.minutes}
+              </span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
               {integration.formats.map((f) => (
                 <span key={f} className="badge badge-brand">{f}</span>
               ))}
@@ -57,6 +75,18 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
         <section className="shell grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="text-[15px] leading-relaxed text-muted">{integration.intro}</p>
+
+            <div className="mt-6 rounded-panel border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+              <div className="text-xs font-bold uppercase tracking-wide text-subtle">Ce dont tu as besoin</div>
+              <ul className="mt-3 space-y-1.5">
+                {integration.needs.map((n) => (
+                  <li key={n} className="flex items-start gap-2 text-sm text-muted">
+                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--success-ink)]" />
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <h2 className="section-title mt-10 text-xl">Installation</h2>
             <ol className="mt-6 space-y-6">
@@ -84,7 +114,7 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
               <div className="section-title">Prêt à démarrer ?</div>
               {isLauncher ? (
                 <p className="mt-2 text-sm text-muted">
-                  Crée ton placement Launcher sur Adnow, puis connecte-le depuis LaunchAura → Dashboard →
+                  Crée ton placement Launcher sur WeeAds, puis connecte-le depuis LaunchAura → Dashboard →
                   Monétisation. Aucune ligne de code.
                 </p>
               ) : (
@@ -92,14 +122,31 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
                   Crée un compte, ajoute ton placement, récupère ta clé API et suis les étapes ci-contre.
                 </p>
               )}
+              {integration.actionUrl && integration.actionLabel && (
+                <a
+                  href={integration.actionUrl}
+                  target={integration.actionUrl.startsWith('http') ? '_blank' : undefined}
+                  rel={integration.actionUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="btn btn-primary mt-4 w-full justify-center"
+                >
+                  <Zap size={15} /> {integration.actionLabel}
+                  {integration.actionUrl.startsWith('http') && <ExternalLink size={14} />}
+                </a>
+              )}
               {integration.downloadUrl && (
-                <a href={integration.downloadUrl} download className="btn btn-mint mt-4 w-full justify-center">
+                <a
+                  href={integration.downloadUrl}
+                  download
+                  className={`btn btn-mint w-full justify-center ${integration.actionUrl ? 'mt-2' : 'mt-4'}`}
+                >
                   <Download size={15} /> {integration.downloadLabel ?? 'Télécharger'}
                 </a>
               )}
               <Link
                 href="/inscription?role=editeur"
-                className={`btn btn-primary w-full justify-center ${integration.downloadUrl ? 'mt-2' : 'mt-4'}`}
+                className={`btn ${integration.actionUrl ? 'btn-secondary' : 'btn-primary'} w-full justify-center ${
+                  integration.downloadUrl || integration.actionUrl ? 'mt-2' : 'mt-4'
+                }`}
               >
                 Créer mon placement <ArrowRight size={15} />
               </Link>

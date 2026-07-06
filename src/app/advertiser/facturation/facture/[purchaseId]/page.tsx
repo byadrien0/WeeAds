@@ -32,7 +32,7 @@ export default async function InvoicePage({ params }: { params: { purchaseId: st
       <div className="panel p-10 print:border-0 print:p-0 print:shadow-none">
         <div className="flex items-start justify-between">
           <div>
-            <div className="font-display text-2xl font-bold">Adnow</div>
+            <div className="font-display text-2xl font-bold">WeeAds</div>
             <p className="mt-1 text-xs text-muted">
               {BILLING.name}
               <br />
@@ -76,7 +76,7 @@ export default async function InvoicePage({ params }: { params: { purchaseId: st
           <tbody>
             <tr className="border-b border-[var(--border)]">
               <td className="py-4">
-                Crédit publicitaire Adnow — dépôt prépayé
+                Crédit publicitaire WeeAds — dépôt prépayé
                 <div className="text-xs text-subtle">Réglé par carte via Stripe · Réf. {purchase.stripePaymentIntentId ?? purchase.id}</div>
               </td>
               <td className="py-4 text-right font-semibold">{formatCents(purchase.amountCents)}</td>
@@ -92,7 +92,7 @@ export default async function InvoicePage({ params }: { params: { purchaseId: st
 
         <p className="mt-8 text-xs text-subtle">
           {BILLING.vatNote}. Facture acquittée — le crédit est utilisable immédiatement pour financer des
-          campagnes sur adnow.online et n&apos;expire pas.
+          campagnes sur weeads.com et n&apos;expire pas.
         </p>
       </div>
     </div>

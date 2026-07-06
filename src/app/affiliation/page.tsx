@@ -24,7 +24,7 @@ const points = [
   {
     icon: Coins,
     title: 'Financé par notre marge',
-    desc: 'La commission est prélevée sur la marge Adnow, jamais sur les gains de ton filleul. Il ne perd rien, tu gagnes.',
+    desc: 'La commission est prélevée sur la marge WeeAds, jamais sur les gains de ton filleul. Il ne perd rien, tu gagnes.',
   },
   {
     icon: TrendingUp,

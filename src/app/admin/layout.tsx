@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
             <Zap size={14} className="text-mint" />
           </span>
-          Adnow Admin
+          WeeAds Admin
         </Link>
         <nav className="flex-1 space-y-1">
           {nav.map((item) => (

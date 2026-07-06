@@ -54,7 +54,7 @@ export function timingSafeEqualHex(a: string, b: string): boolean {
 /** Generates a publisher API key. Returns the full key (shown once) + its prefix + hash to persist. */
 export function generateApiKey(): { fullKey: string; prefix: string; hash: string } {
   const raw = crypto.randomBytes(24).toString('base64url')
-  const prefix = `adn_live_${raw.slice(0, 6)}`
+  const prefix = `wa_live_${raw.slice(0, 6)}`
   const fullKey = `${prefix}_${raw}`
   const hash = sha256Hex(fullKey)
   return { fullKey, prefix, hash }

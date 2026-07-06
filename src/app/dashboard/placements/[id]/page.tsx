@@ -13,15 +13,15 @@ import { formatCompactNumber } from '@/lib/money'
 const INTEGRATION_SNIPPETS: Record<string, { label: string; code: (baseUrl: string) => string }> = {
   GAME_SERVER: {
     label: 'Plugin serveur (config.yml)',
-    code: (baseUrl) => `# Plugin Adnow — config.yml
+    code: (baseUrl) => `# Plugin WeeAds — config.yml
 api-url: ${baseUrl}/api/v1
 api-key: <TA_CLE_API>
 poll-interval-seconds: 60`,
   },
   DISCORD: {
     label: 'Bot Discord (variables d’environnement)',
-    code: (baseUrl) => `ADNOW_API_URL=${baseUrl}/api/v1
-ADNOW_API_KEY=<TA_CLE_API>`,
+    code: (baseUrl) => `WEEADS_API_URL=${baseUrl}/api/v1
+WEEADS_API_KEY=<TA_CLE_API>`,
   },
   WEBSITE: {
     label: 'Snippet JavaScript (avant </body>)',

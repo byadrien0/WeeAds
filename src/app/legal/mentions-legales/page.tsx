@@ -8,7 +8,7 @@ export default function MentionsLegalesPage() {
 
       <p>
         Conformément aux dispositions des articles 6-III et 19 de la loi n° 2004-575 du 21 juin 2004 pour la
-        confiance dans l'économie numérique (LCEN), il est précisé aux utilisateurs du site Adnow (ci-après « le
+        confiance dans l'économie numérique (LCEN), il est précisé aux utilisateurs du site WeeAds (ci-après « le
         Site ») l'identité des différents intervenants dans le cadre de sa réalisation et de son suivi.
       </p>
 
@@ -24,7 +24,7 @@ export default function MentionsLegalesPage() {
         <li>Numéro de TVA intracommunautaire : <span className="placeholder">à compléter</span></li>
         <li>Directeur de la publication : <span className="placeholder">à compléter</span></li>
         <li>
-          Contact : <a href="mailto:contact@adnow.online">contact@adnow.online</a>
+          Contact : <a href="mailto:contact@weeads.com">contact@weeads.com</a>
         </li>
       </ul>
 
@@ -37,15 +37,15 @@ export default function MentionsLegalesPage() {
       <h2>Propriété intellectuelle</h2>
       <p>
         L'ensemble des éléments constituant le Site (textes, graphismes, logiciels, logo, marques, photographies)
-        sont la propriété exclusive d'Adnow ou de ses partenaires, sauf mentions particulières. Toute
+        sont la propriété exclusive d'WeeAds ou de ses partenaires, sauf mentions particulières. Toute
         reproduction, représentation, modification, publication ou adaptation, totale ou partielle, sans
-        l'autorisation préalable écrite d'Adnow, est interdite.
+        l'autorisation préalable écrite d'WeeAds, est interdite.
       </p>
 
       <h2>Responsabilité</h2>
       <p>
-        Adnow met en relation des annonceurs et des éditeurs de contenu (serveurs de jeux, sites, applications,
-        communautés). Adnow ne saurait être tenue responsable du contenu des campagnes publicitaires diffusées
+        WeeAds met en relation des annonceurs et des éditeurs de contenu (serveurs de jeux, sites, applications,
+        communautés). WeeAds ne saurait être tenue responsable du contenu des campagnes publicitaires diffusées
         dans la limite où celles-ci respectent la <a href="/legal/contenu-publicitaire">politique de contenu
         publicitaire</a>, ni de l'usage qui est fait des sommes versées aux éditeurs.
       </p>
@@ -53,7 +53,7 @@ export default function MentionsLegalesPage() {
       <h2>Contact</h2>
       <p>
         Pour toute question relative au Site, vous pouvez nous contacter à l'adresse{' '}
-        <a href="mailto:contact@adnow.online">contact@adnow.online</a>.
+        <a href="mailto:contact@weeads.com">contact@weeads.com</a>.
       </p>
     </>
   )

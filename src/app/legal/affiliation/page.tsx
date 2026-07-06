@@ -8,7 +8,7 @@ export default function AffiliationLegalPage() {
 
       <h2>1. Principe</h2>
       <p>
-        Tout utilisateur Adnow dispose d'un lien de parrainage unique. Lorsqu'une personne crée un compte via ce
+        Tout utilisateur WeeAds dispose d'un lien de parrainage unique. Lorsqu'une personne crée un compte via ce
         lien (ou saisit le code de parrainage à l'inscription), elle devient un « filleul » rattaché au
         parrain de façon permanente.
       </p>
@@ -19,8 +19,8 @@ export default function AffiliationLegalPage() {
         compter de l'inscription :
       </p>
       <ul>
-        <li>Si le filleul est éditeur : une commission réseau sur ses gains publicitaires, financée par la marge d'Adnow — <strong>elle n'est jamais déduite des gains du filleul</strong>.</li>
-        <li>Si le filleul est annonceur : une commission sur les dépenses publicitaires engagées, financée également par la marge d'Adnow.</li>
+        <li>Si le filleul est éditeur : une commission réseau sur ses gains publicitaires, financée par la marge d'WeeAds — <strong>elle n'est jamais déduite des gains du filleul</strong>.</li>
+        <li>Si le filleul est annonceur : une commission sur les dépenses publicitaires engagées, financée également par la marge d'WeeAds.</li>
       </ul>
       <p>
         Le taux de commission applicable est affiché dans l'espace « Affiliation » du tableau de bord et peut
@@ -29,7 +29,7 @@ export default function AffiliationLegalPage() {
 
       <h2>3. Versement</h2>
       <p>
-        Les commissions sont créditées sur le portefeuille Adnow du parrain au fil de l'eau et peuvent être
+        Les commissions sont créditées sur le portefeuille WeeAds du parrain au fil de l'eau et peuvent être
         retirées selon les mêmes modalités que les gains éditeur (voir tableau de bord — Portefeuille).
       </p>
 
@@ -46,7 +46,7 @@ export default function AffiliationLegalPage() {
 
       <h2>5. Modification du programme</h2>
       <p>
-        Adnow peut faire évoluer les taux et modalités du programme d'affiliation à tout moment, avec effet pour
+        WeeAds peut faire évoluer les taux et modalités du programme d'affiliation à tout moment, avec effet pour
         les nouveaux filleuls uniquement, sauf modification défavorable substantielle notifiée avec un préavis
         raisonnable.
       </p>

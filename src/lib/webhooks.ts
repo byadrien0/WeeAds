@@ -21,8 +21,8 @@ export async function dispatchWebhook(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Adnow-Signature': signature,
-        'X-Adnow-Event': event,
+        'X-WeeAds-Signature': signature,
+        'X-WeeAds-Event': event,
       },
       body,
       signal: AbortSignal.timeout(5000),

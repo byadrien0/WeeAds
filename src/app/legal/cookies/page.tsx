@@ -18,7 +18,7 @@ export default function CookiesPage() {
         <li><strong>Mesure d'audience :</strong> statistiques de navigation anonymisées sur le site public.</li>
         <li><strong>Fonctionnels (avec consentement) :</strong> mémorisation de vos préférences d'affichage.</li>
       </ul>
-      <p>Adnow n'utilise pas de cookies publicitaires tiers sur son propre site.</p>
+      <p>WeeAds n'utilise pas de cookies publicitaires tiers sur son propre site.</p>
 
       <h2>3. Gestion de votre consentement</h2>
       <p>
@@ -33,7 +33,7 @@ export default function CookiesPage() {
       <h2>5. Paramétrage de votre navigateur</h2>
       <p>
         Vous pouvez également configurer votre navigateur pour refuser l'ensemble des cookies. Ce paramétrage est
-        indépendant du bandeau de consentement d'Adnow et peut affecter le bon fonctionnement du Site.
+        indépendant du bandeau de consentement d'WeeAds et peut affecter le bon fonctionnement du Site.
       </p>
     </>
   )

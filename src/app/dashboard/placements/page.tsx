@@ -32,7 +32,7 @@ export default async function PlacementsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="page-heading-title text-2xl">Mes placements</h1>
-          <p className="mt-1 text-sm text-muted">Serveurs, sites, apps et Discord connectés à Adnow.</p>
+          <p className="mt-1 text-sm text-muted">Serveurs, sites, apps et Discord connectés à WeeAds.</p>
         </div>
         <Link href="/dashboard/placements/nouveau" className="btn btn-primary">
           <Plus size={15} /> Nouveau placement

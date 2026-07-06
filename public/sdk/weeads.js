@@ -1,10 +1,10 @@
 /*!
- * Adnow SDK v1 — monétisation de sites web.
+ * WeeAds SDK v1 — monétisation de sites web.
  * Usage :
- *   <script src="https://adnow.online/sdk/adnow.js" data-key="adn_live_..." async></script>
- *   <div class="adnow-slot" data-format="native"></div>
+ *   <script src="https://weeads.com/sdk/weeads.js" data-key="wa_live_..." async></script>
+ *   <div class="weeads-slot" data-format="native"></div>
  * Formats : native (défaut) | banner
- * Docs : https://adnow.online/developpeurs
+ * Docs : https://weeads.com/developpeurs
  */
 (function () {
   'use strict'
@@ -12,15 +12,15 @@
   var script = document.currentScript
   if (!script) return
   var API_KEY = script.getAttribute('data-key')
-  if (!API_KEY || API_KEY.indexOf('adn_live_') !== 0) {
-    console.warn('[Adnow] data-key manquant ou invalide sur la balise <script>.')
+  if (!API_KEY || (API_KEY.indexOf('wa_live_') !== 0 && API_KEY.indexOf('adn_live_') !== 0)) {
+    console.warn('[WeeAds] data-key manquant ou invalide sur la balise <script>.')
     return
   }
   var API_BASE = (function () {
     try {
       return new URL(script.src).origin + '/api/v1'
     } catch (e) {
-      return 'https://adnow.online/api/v1'
+      return 'https://weeads.com/api/v1'
     }
   })()
 
@@ -28,10 +28,10 @@
   // cookie tiers, pas de données personnelles.
   function visitorRef() {
     try {
-      var ref = localStorage.getItem('adnow_ref')
+      var ref = localStorage.getItem('weeads_ref')
       if (!ref) {
         ref = 'web-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36)
-        localStorage.setItem('adnow_ref', ref)
+        localStorage.setItem('weeads_ref', ref)
       }
       return ref
     } catch (e) {
@@ -55,7 +55,7 @@
       '<span style="min-width:0">' +
       '<span style="display:block;font-weight:700;font-size:14px;line-height:1.3">' + esc(ad.headline || '') + '</span>' +
       (ad.body ? '<span style="display:block;font-size:13px;opacity:.75;margin-top:3px;line-height:1.4">' + esc(ad.body) + '</span>' : '') +
-      '<span style="display:inline-block;font-size:11px;opacity:.5;margin-top:5px;text-transform:uppercase;letter-spacing:.06em">Sponsorisé · Adnow</span>' +
+      '<span style="display:inline-block;font-size:11px;opacity:.5;margin-top:5px;text-transform:uppercase;letter-spacing:.06em">Sponsorisé · WeeAds</span>' +
       '</span></a>'
   }
 
@@ -64,7 +64,7 @@
     slot.innerHTML =
       '<a href="' + esc(ad.clickUrl) + '" target="_blank" rel="noopener sponsored" style="display:block;position:relative">' +
       '<img src="' + esc(ad.imageUrl) + '" alt="' + esc(ad.headline || 'Publicité') + '" style="width:100%;border-radius:12px;display:block">' +
-      '<span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:3px 8px;border-radius:999px;font-family:sans-serif">Adnow</span>' +
+      '<span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:3px 8px;border-radius:999px;font-family:sans-serif">WeeAds</span>' +
       '</a>'
   }
 
@@ -79,7 +79,7 @@
   }
 
   function init() {
-    var slots = document.querySelectorAll('.adnow-slot')
+    var slots = document.querySelectorAll('.weeads-slot')
     if (!slots.length) return
 
     fetch(API_BASE + '/campaigns', { headers: { Authorization: 'Bearer ' + API_KEY } })

@@ -67,7 +67,7 @@ function InscriptionForm() {
     >
       <div>
         <h1 className="page-heading-title text-3xl">Créer un compte</h1>
-        <p className="mt-1.5 text-sm text-muted">Rejoins Adnow en tant qu&apos;annonceur ou éditeur.</p>
+        <p className="mt-1.5 text-sm text-muted">Rejoins WeeAds en tant qu&apos;annonceur ou éditeur.</p>
 
         <div className="mt-7">
           <OAuthButtons callbackUrl="/dashboard" />

@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     ])
     await notifyUser(
       entry.wallet.userId,
-      `${formatCents(entry.amountCents)} de gains ont été confisqués après vérification (trafic invalide). Conteste via abuse@adnow.online.`,
+      `${formatCents(entry.amountCents)} de gains ont été confisqués après vérification (trafic invalide). Conteste via abuse@weeads.com.`,
       'ERROR'
     )
     await writeAuditLog({ actorId: staff.id, action: 'fraud.entry_confiscated', targetType: 'LedgerEntry', targetId: entry.id })

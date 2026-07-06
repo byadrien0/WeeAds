@@ -7,7 +7,7 @@ import { CAMPAIGN_TYPE_LABELS, PLATFORM_LABELS } from '@/lib/platforms'
 export const metadata = {
   title: 'Transparence publicitaire',
   description:
-    'Registre public des publicités diffusées sur le réseau Adnow, conformément au règlement européen sur les services numériques (DSA).',
+    'Registre public des publicités diffusées sur le réseau WeeAds, conformément au règlement européen sur les services numériques (DSA).',
 }
 
 // Rendu dynamique (registre live) — pas de prerender au build, qui n'a pas
@@ -49,7 +49,7 @@ export default async function TransparencyPage() {
               Registre public des <span className="highlight-mint">publicités</span>
             </h1>
             <p className="mt-4 max-w-2xl text-muted">
-              Conformément au règlement européen sur les services numériques (DSA), Adnow publie la liste des
+              Conformément au règlement européen sur les services numériques (DSA), WeeAds publie la liste des
               campagnes diffusées sur son réseau au cours des 90 derniers jours : annonceur, format, ciblage et
               période. Chaque campagne est modérée par un humain avant diffusion selon notre{' '}
               <a href="/legal/contenu-publicitaire" className="underline">politique de contenu publicitaire</a>.
@@ -71,7 +71,7 @@ export default async function TransparencyPage() {
               },
               {
                 title: 'Signalement ouvert',
-                desc: 'Toute personne peut signaler une publicité inappropriée à abuse@adnow.online — traitement prioritaire sous 4 h ouvrées.',
+                desc: 'Toute personne peut signaler une publicité inappropriée à abuse@weeads.com — traitement prioritaire sous 4 h ouvrées.',
               },
             ].map((c) => (
               <div key={c.title} className="card p-6">
@@ -103,7 +103,7 @@ export default async function TransparencyPage() {
                   {campaigns.map((c) => (
                     <tr key={c.id}>
                       <td className="py-3 pr-4 font-medium">{c.name}</td>
-                      <td className="py-3 pr-4 text-muted">{c.advertiser.name ?? 'Annonceur Adnow'}</td>
+                      <td className="py-3 pr-4 text-muted">{c.advertiser.name ?? 'Annonceur WeeAds'}</td>
                       <td className="py-3 pr-4">{CAMPAIGN_TYPE_LABELS[c.type]}</td>
                       <td className="py-3 pr-4 text-muted">
                         {c.targetPlatformTypes.map((t) => PLATFORM_LABELS[t]).join(', ')}
@@ -119,7 +119,7 @@ export default async function TransparencyPage() {
             </div>
           )}
           <p className="mt-4 text-xs text-subtle">
-            Registre mis à jour toutes les heures. Point de contact DSA : legal@adnow.online.
+            Registre mis à jour toutes les heures. Point de contact DSA : legal@weeads.com.
           </p>
         </section>
       </main>

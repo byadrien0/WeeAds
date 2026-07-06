@@ -11,7 +11,7 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: 'Comment suis-je payé en tant qu’éditeur ?',
-        a: "Chaque impression et chaque clic légitime crédite ton portefeuille Adnow (70% de la dépense annonceur, multiplié par ton boost). Tu peux demander un retrait dès 10€ par Stripe, PayPal, virement bancaire ou crypto. Les retraits sont traités sous 72h ouvrées.",
+        a: "Chaque impression et chaque clic légitime crédite ton portefeuille WeeAds (70% de la dépense annonceur, multiplié par ton boost). Tu peux demander un retrait dès 10€ par Stripe, PayPal, virement bancaire ou crypto. Les retraits sont traités sous 72h ouvrées.",
       },
       {
         q: 'C’est quoi exactement le boost de rémunération ?',
@@ -22,8 +22,8 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
         a: "Les gains issus d'un trafic présentant des signaux inhabituels peuvent être placés en vérification quelques jours, le temps de confirmer qu'il s'agit d'impressions et de clics légitimes. C'est ce qui garantit aux annonceurs un trafic propre — et donc des CPM élevés pour tout le monde.",
       },
       {
-        q: 'Dois-je déclarer mes revenus Adnow ?',
-        a: "Oui. Les revenus versés par Adnow sont imposables dans ton pays de résidence fiscale. Selon ton statut (particulier, auto-entrepreneur, société), les obligations diffèrent — consulte un professionnel. Adnow fournit un récapitulatif annuel de tes gains.",
+        q: 'Dois-je déclarer mes revenus WeeAds ?',
+        a: "Oui. Les revenus versés par WeeAds sont imposables dans ton pays de résidence fiscale. Selon ton statut (particulier, auto-entrepreneur, société), les obligations diffèrent — consulte un professionnel. WeeAds fournit un récapitulatif annuel de tes gains.",
       },
     ],
   },
@@ -53,7 +53,7 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: 'Comment brancher mon serveur Minecraft ?',
-        a: "Crée un placement de type « Serveur de jeu » dans ton dashboard, récupère ta clé API, installe le plugin Adnow et colle la clé dans sa configuration. Le placement passe au vert dès le premier ping. Guide complet dans la documentation développeurs.",
+        a: "Crée un placement de type « Serveur de jeu » dans ton dashboard, récupère ta clé API, installe le plugin WeeAds et colle la clé dans sa configuration. Le placement passe au vert dès le premier ping. Guide complet dans la documentation développeurs.",
       },
       {
         q: 'Et mon site web ou mon application ?',
@@ -61,7 +61,7 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: 'Ma clé API a fuité, que faire ?',
-        a: "Va dans Dashboard → Placements → ton placement → « Régénérer la clé ». L'ancienne clé est immédiatement révoquée. Les clés sont stockées hashées chez nous : personne, pas même l'équipe Adnow, ne peut relire ta clé actuelle.",
+        a: "Va dans Dashboard → Placements → ton placement → « Régénérer la clé ». L'ancienne clé est immédiatement révoquée. Les clés sont stockées hashées chez nous : personne, pas même l'équipe WeeAds, ne peut relire ta clé actuelle.",
       },
       {
         q: 'Y a-t-il des webhooks ?',
@@ -74,15 +74,15 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: 'Comment fonctionne le programme d’affiliation ?',
-        a: "Ton lien de parrainage est dans Dashboard → Affiliation. Tu touches 5% des gains de chaque éditeur parrainé et 5% des dépenses de chaque annonceur parrainé, à vie. La commission est financée par la marge Adnow : ton filleul ne perd rien.",
+        a: "Ton lien de parrainage est dans Dashboard → Affiliation. Tu touches 5% des gains de chaque éditeur parrainé et 5% des dépenses de chaque annonceur parrainé, à vie. La commission est financée par la marge WeeAds : ton filleul ne perd rien.",
       },
       {
         q: 'Puis-je être à la fois éditeur et annonceur ?',
-        a: "Oui, avec le même compte. Beaucoup de créateurs monétisent leur serveur ET font la promotion de leurs projets via Adnow.",
+        a: "Oui, avec le même compte. Beaucoup de créateurs monétisent leur serveur ET font la promotion de leurs projets via WeeAds.",
       },
       {
         q: 'Comment supprimer mon compte et mes données ?',
-        a: "Depuis Dashboard → Paramètres, ou en écrivant à legal@adnow.online. Conformément au RGPD, tes données personnelles sont supprimées ; seules les écritures comptables légalement obligatoires sont conservées pendant la durée légale.",
+        a: "Depuis Dashboard → Paramètres, ou en écrivant à legal@weeads.com. Conformément au RGPD, tes données personnelles sont supprimées ; seules les écritures comptables légalement obligatoires sont conservées pendant la durée légale.",
       },
     ],
   },

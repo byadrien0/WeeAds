@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import * as Icons from 'lucide-react'
-import { ArrowRight, Plug } from 'lucide-react'
+import { ArrowRight, Plug, Zap, Clock } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
-import { INTEGRATIONS, INTEGRATION_CATEGORIES, type Integration } from '@/lib/integrations-catalog'
+import { INTEGRATIONS, INTEGRATION_CATEGORIES, INSTALL_LABELS, type Integration } from '@/lib/integrations-catalog'
 
 export const metadata = {
   title: 'Plateformes & intégrations',
   description:
-    'Toutes les plateformes supportées par Adnow : Minecraft, FiveM, Discord, sites web, apps, Unity, et le launcher LaunchAura. Guides d’installation pas à pas.',
+    'Toutes les plateformes supportées par WeeAds : Minecraft, FiveM, Discord, sites web, apps, Unity, et le launcher LaunchAura. Guides d’installation pas à pas.',
 }
 
 const STATUS_BADGE: Record<Integration['status'], { label: string; cls: string }> = {
@@ -34,12 +34,17 @@ function Card({ integration }: { integration: Integration }) {
       </div>
       <div className="section-title mt-4">{integration.name}</div>
       <p className="mt-1 text-sm text-muted">{integration.tagline}</p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {integration.formats.slice(0, 3).map((f) => (
-          <span key={f} className="badge text-[11px]">{f}</span>
-        ))}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className={`badge text-[11px] ${integration.install === 'turnkey' ? 'badge-success' : 'badge-brand'}`}>
+          {integration.install === 'turnkey' && <Zap size={11} />} {INSTALL_LABELS[integration.install]}
+        </span>
+        {integration.minutes !== '—' && (
+          <span className="badge text-[11px]">
+            <Clock size={11} /> {integration.minutes}
+          </span>
+        )}
       </div>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--mint-text)]">
+      <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-[var(--mint-text)]">
         Guide d’installation <ArrowRight size={14} />
       </span>
     </Link>
@@ -60,11 +65,12 @@ export default function PlatformsPage() {
               <Plug size={13} /> Intégrations
             </span>
             <h1 className="page-heading-title mt-5 max-w-3xl">
-              Une régie qui se branche <span className="highlight-mint">partout</span>
+              Branché en <span className="highlight-mint">quelques minutes</span>, sans prise de tête
             </h1>
             <p className="mt-4 max-w-xl text-muted">
-              Serveurs de jeux, launchers, Discord, sites, apps, moteurs de jeu : installe Adnow en quelques
-              minutes et commence à monétiser. Chaque plateforme a son guide pas à pas.
+              La plupart des intégrations sont <strong>clé en main</strong> : on héberge tout, tu cliques et tu colles
+              une clé. Aucun serveur à faire tourner, aucun code pour Discord, Telegram, Twitch ou ton site. Chaque
+              plateforme indique sa difficulté et son temps d’installation.
             </p>
           </div>
         </section>

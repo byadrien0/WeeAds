@@ -20,19 +20,19 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'),
   title: {
-    default: 'Adnow — La régie publicitaire pour serveurs de jeux, apps et sites',
-    template: '%s · Adnow',
+    default: 'WeeAds — La régie publicitaire pour serveurs de jeux, apps et sites',
+    template: '%s · WeeAds',
   },
   description:
-    "Adnow connecte annonceurs et créateurs (serveurs de jeux, sites, apps, communautés Discord) : diffusez des campagnes texte, bannière, vidéo ou offre en quelques minutes et monétisez votre audience de façon transparente et sécurisée.",
+    "WeeAds connecte annonceurs et créateurs (serveurs de jeux, sites, apps, communautés Discord) : diffusez des campagnes texte, bannière, vidéo ou offre en quelques minutes et monétisez votre audience de façon transparente et sécurisée.",
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
-    siteName: 'Adnow',
+    siteName: 'WeeAds',
     locale: 'fr_FR',
   },
   twitter: { card: 'summary_large_image' },
-  appleWebApp: { capable: true, title: 'Adnow', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'WeeAds', statusBarStyle: 'default' },
 }
 
 export const viewport: Viewport = {
@@ -42,8 +42,8 @@ export const viewport: Viewport = {
 const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Adnow',
-  url: process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow.online',
+  name: 'WeeAds',
+  url: process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.com',
   description:
     'Régie publicitaire pour serveurs de jeux, sites, applications et communautés Discord.',
   sameAs: [] as string[],

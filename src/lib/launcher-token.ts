@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 /**
  * Jeton d'impression signé pour le pont launcher (LaunchAura & autres).
  *
- * Anti-faux-chiffres : Adnow signe côté serveur un jeton liant
+ * Anti-faux-chiffres : WeeAds signe côté serveur un jeton liant
  * (campagne, placement, nonce, expiration). Le client (WebView du launcher)
  * ne peut ni forger (HMAC secret serveur), ni rejouer (nonce à usage unique),
  * ni antidater (TTL court). Une impression n'est créditée que sur présentation

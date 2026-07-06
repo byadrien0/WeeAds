@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next'
 
-/** Manifeste PWA — installe Adnow comme app (écran d'accueil, plein écran). */
+/** Manifeste PWA — installe WeeAds comme app (écran d'accueil, plein écran). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Adnow — Régie publicitaire gaming',
-    short_name: 'Adnow',
+    name: 'WeeAds — Régie publicitaire gaming',
+    short_name: 'WeeAds',
     description: 'Monétise ton serveur, ton site ou ton app, ou lance des campagnes sur le réseau gaming.',
     start_url: '/dashboard',
     display: 'standalone',

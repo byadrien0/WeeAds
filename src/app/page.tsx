@@ -86,7 +86,7 @@ export default function HomePage() {
             </h1>
 
             <p className="anim-fade-up mt-7 max-w-xl text-lg text-muted" style={{ animationDelay: '0.05s' }}>
-              Serveur de jeu, site, app ou Discord : Adnow diffuse des campagnes texte, bannière, vidéo ou offre
+              Serveur de jeu, site, app ou Discord : WeeAds diffuse des campagnes texte, bannière, vidéo ou offre
               sur ta plateforme — et te paie plus quand ton audience performe. Sérieusement.
             </p>
 

@@ -12,7 +12,7 @@ import { runCron } from '@/lib/cron'
 export async function POST(req: NextRequest) {
   return runCron('weekly-digest', req, async () => {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow.online'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.com'
 
   // Gains par wallet sur 7 jours (hors quarantaine non libérée).
   const earnings = await prisma.ledgerEntry.groupBy({
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     const ok = await sendMail(
       wallet.user.email,
-      `Tu as gagné ${formatCents(total)} cette semaine sur Adnow 💸`,
+      `Tu as gagné ${formatCents(total)} cette semaine sur WeeAds 💸`,
       brandedEmailHtml(
         `${formatCents(total)} gagnés cette semaine`,
         `<p>Salut ${wallet.user.name ?? ''} 👋</p>

@@ -27,7 +27,7 @@ export function AuthShell({
           <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-mint">
             <Zap className="text-deep" size={18} />
           </span>
-          Adnow
+          WeeAds
         </Link>
 
         <div className="relative max-w-md">
@@ -46,7 +46,7 @@ export function AuthShell({
         </div>
 
         <div className="relative text-sm text-[rgba(242,250,246,0.55)]">
-          Rejoins les créateurs qui monétisent déjà leurs serveurs, sites et communautés avec Adnow.
+          Rejoins les créateurs qui monétisent déjà leurs serveurs, sites et communautés avec WeeAds.
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export function AuthShell({
             <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-deep">
               <Zap className="text-mint" size={15} />
             </span>
-            Adnow
+            WeeAds
           </Link>
         </div>
 
