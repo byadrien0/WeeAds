@@ -116,7 +116,7 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         </pre>
         <p className="mt-2 text-xs text-subtle">
           Remplace <code>&lt;TA_CLE_API&gt;</code> par la clé complète affichée à la création (préfixe {placement.apiKeyPrefix}…). Le
-          guide détaillé par plateforme est dans la <a href="/developpeurs" className="underline">documentation développeurs</a>.
+          guide d&apos;installation pas à pas est sur la <a href="/plateformes" className="underline">page de ta plateforme</a>.
         </p>
       </div>
 

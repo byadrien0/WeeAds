@@ -47,6 +47,10 @@ const nextConfig = {
       // Les campagnes vivent désormais dans l'espace annonceur dédié.
       { source: '/dashboard/campagnes', destination: '/advertiser/campagnes', permanent: true },
       { source: '/dashboard/campagnes/:path*', destination: '/advertiser/campagnes/:path*', permanent: true },
+      // Système fermé : pas de documentation API/développeurs publique. Les
+      // intégrations officielles clé-en-main sont la seule porte d'entrée.
+      { source: '/developpeurs', destination: '/plateformes', permanent: true },
+      { source: '/developpeurs/:path*', destination: '/plateformes', permanent: true },
     ]
   },
 }

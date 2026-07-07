@@ -396,32 +396,27 @@ Config.ApiKey = "<TA_CLE_API>"`,
   {
     slug: 'application',
     name: 'App mobile / desktop',
-    tagline: 'API REST + SDK',
+    tagline: 'SDK officiel — intégration accompagnée',
     placementType: 'APP',
     icon: 'Smartphone',
-    status: 'available',
+    status: 'beta',
     category: 'Applications',
-    install: 'api',
-    difficulty: 'avancé',
-    minutes: '30 min',
-    needs: ['Un développeur', `Ta clé API ${BRAND_NAME}`],
+    install: 'turnkey',
+    difficulty: 'moyen',
+    minutes: 'Sur demande',
+    needs: ['Une app mobile ou desktop'],
     formats: ['Bannière', 'Interstitiel', 'Vidéo récompensée'],
     intro:
-      `Intègre ${BRAND_NAME} dans ton app via notre API REST documentée : récupère les campagnes, affiche-les au format natif, reporte impressions et clics. Pour les cas où tu veux garder la main totale sur le rendu.`,
+      `Pour les apps, ${BRAND_NAME} fournit un SDK officiel fermé (iOS, Android, desktop) et t'accompagne à l'intégration. Pas d'API à câbler soi-même : on te donne le composant, tu l'ajoutes, on valide ensemble. Le contrôle du rendu et de l'anti-fraude reste chez nous.`,
     steps: [
-      { title: 'Crée ton placement Application', detail: 'Récupère ta clé.' },
+      { title: 'Crée ton placement Application', detail: 'Récupère ta clé dans ton dashboard.' },
       {
-        title: 'Récupère une campagne',
-        detail: "Appelle l'endpoint campaigns avec ta clé en Bearer.",
-        code: `GET ${baseUrl}/api/v1/campaigns
-Authorization: Bearer <TA_CLE_API>`,
+        title: 'Demande le SDK officiel',
+        detail: 'Depuis Contact, indique ta plateforme (iOS / Android / desktop). On te transmet le SDK et le guide dédié.',
       },
       {
-        title: 'Reporte les impressions',
-        detail: 'Envoie les impressions par lot (jusqu\'à 500).',
-        code: `POST ${baseUrl}/api/v1/impressions
-Authorization: Bearer <TA_CLE_API>
-{ "events": [{ "campaignId": "...", "ref": "user-123" }] }`,
+        title: 'Intègre avec notre équipe',
+        detail: "On valide ensemble l'intégration et la conformité aux règles du store avant la mise en diffusion.",
       },
     ],
   },
@@ -503,26 +498,6 @@ if ad then WeeAds.ReportImpression(ad.campaignId, player) end`,
     intro:
       `Le plugin Unreal Engine ${BRAND_NAME} (bientôt) exposera des nœuds Blueprint pour afficher des publicités sans écrire de C++.`,
     steps: [{ title: 'Bientôt disponible', detail: 'Inscris-toi à la bêta depuis ton dashboard pour être prévenu.' }],
-  },
-  {
-    slug: 'api-generique',
-    name: 'API générique',
-    tagline: 'Tout le reste',
-    placementType: 'OTHER',
-    icon: 'Code2',
-    status: 'available',
-    category: 'Applications',
-    install: 'api',
-    difficulty: 'avancé',
-    minutes: '30 min',
-    needs: ['Un développeur', `Ta clé API ${BRAND_NAME}`],
-    formats: ['Tous formats via API'],
-    intro:
-      `Notre API REST + webhooks signés HMAC couvre n'importe quelle plateforme : TV connectée, kiosque, bot custom, jeu maison… Si ça affiche des pixels, ${BRAND_NAME} peut le monétiser.`,
-    steps: [
-      { title: 'Crée ton placement Autre', detail: 'Récupère ta clé API.' },
-      { title: 'Lis la doc', detail: 'Toute la référence API est sur /developpeurs, avec exemples par langage.' },
-    ],
   },
 ]
 

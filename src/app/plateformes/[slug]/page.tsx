@@ -1,16 +1,23 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowRight, ArrowLeft, Plug, Download, Clock, Gauge, Zap, CheckCircle2, ExternalLink } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Plug, Download, Clock, Gauge, Zap, CheckCircle2, ExternalLink, ShieldCheck, Ban, Link2 } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
 import { PlatformIcon } from '@/components/PlatformIcon'
 import { INTEGRATIONS, getIntegration, INSTALL_LABELS } from '@/lib/integrations-catalog'
+import { getAdPolicy, externalLinkLabel } from '@/lib/ad-policy'
 
 const DIFFICULTY_TONE: Record<string, string> = {
   facile: 'badge-success',
   moyen: 'badge-warning',
   avancé: 'badge-info',
 }
+
+const EXTERNAL_LINK_TONE = {
+  allowed: 'badge-success',
+  restricted: 'badge-warning',
+  forbidden: 'badge-danger',
+} as const
 
 export function generateStaticParams() {
   return INTEGRATIONS.map((i) => ({ slug: i.slug }))
@@ -27,6 +34,7 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
   if (!integration) notFound()
 
   const isLauncher = integration.slug === 'launchaura'
+  const policy = getAdPolicy(integration.slug)
 
   return (
     <>
@@ -100,6 +108,40 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
                 </li>
               ))}
             </ol>
+
+            <h2 className="section-title mt-12 flex items-center gap-2 text-xl">
+              <ShieldCheck size={18} className="text-[var(--success-ink)]" /> Règlement publicitaire sur {integration.name}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{policy.summary}</p>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className={`badge ${EXTERNAL_LINK_TONE[policy.externalLinks]}`}>
+                {policy.externalLinks === 'forbidden' ? <Ban size={12} /> : <Link2 size={12} />}{' '}
+                {externalLinkLabel(policy.externalLinks)}
+              </span>
+              <span className="badge">Public : {policy.audience}</span>
+              {policy.reference && <span className="badge badge-brand">Réf. : {policy.reference}</span>}
+            </div>
+
+            <ul className="mt-4 space-y-2">
+              {policy.rules.map((rule) => {
+                const forbidden = /interdit/i.test(rule)
+                return (
+                  <li key={rule} className="flex items-start gap-2 text-sm text-muted">
+                    {forbidden ? (
+                      <Ban size={16} className="mt-0.5 shrink-0 text-[var(--danger-ink)]" />
+                    ) : (
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--success-ink)]" />
+                    )}
+                    {rule}
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-4 text-xs text-subtle">
+              Système fermé : chaque campagne est modérée manuellement et n&apos;est diffusée sur {integration.name} que
+              si elle respecte ce règlement. WeeAds contrôle la diffusion de bout en bout.
+            </p>
           </div>
 
           <aside className="h-fit lg:sticky lg:top-24">
@@ -143,8 +185,8 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
               >
                 Créer mon placement <ArrowRight size={15} />
               </Link>
-              <Link href="/developpeurs" className="btn btn-ghost mt-2 w-full justify-center">
-                Documentation développeurs
+              <Link href="/contact" className="btn btn-ghost mt-2 w-full justify-center">
+                Besoin d&apos;aide pour installer ?
               </Link>
             </div>
 

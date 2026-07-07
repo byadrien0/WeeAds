@@ -53,7 +53,7 @@ const sections: { title: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: 'Comment brancher mon serveur Minecraft ?',
-        a: "Crée un placement de type « Serveur de jeu » dans ton dashboard, récupère ta clé API, installe le plugin WeeAds et colle la clé dans sa configuration. Le placement passe au vert dès le premier ping. Guide complet dans la documentation développeurs.",
+        a: "Crée un placement de type « Serveur de jeu » dans ton dashboard, télécharge le plugin WeeAds prêt à l'emploi, dépose-le et colle ta clé. Le placement passe au vert dès le premier ping. Chaque plateforme a son guide pas à pas dans la page Plateformes.",
       },
       {
         q: 'Et mon site web ou mon application ?',

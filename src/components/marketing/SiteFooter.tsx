@@ -8,7 +8,7 @@ const columns = [
       { href: '/editeurs', label: 'Pour les éditeurs' },
       { href: '/annonceurs', label: 'Pour les annonceurs' },
       { href: '/tarifs', label: 'Tarifs' },
-      { href: '/developpeurs', label: 'API & développeurs' },
+      { href: '/plateformes', label: 'Plateformes & intégrations' },
       { href: '/affiliation', label: "Programme d'affiliation" },
       { href: '/faq', label: 'FAQ' },
       { href: '/contact', label: 'Contact' },

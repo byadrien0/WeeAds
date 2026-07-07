@@ -97,11 +97,12 @@ export default function PlatformsPage() {
             <div>
               <div className="section-title text-white">Ta plateforme n’est pas listée ?</div>
               <p className="text-muted mt-1 text-sm">
-                Notre API générique et nos webhooks signés couvrent tout le reste — TV connectée, kiosque, bot maison…
+                On développe et héberge nous-mêmes chaque intégration officielle, de bout en bout. Dis-nous ta
+                plateforme : on construit une intégration clé en main, sécurisée et prête à installer.
               </p>
             </div>
-            <Link href="/developpeurs" className="btn btn-mint shrink-0">
-              Voir l’API <ArrowRight size={15} />
+            <Link href="/contact" className="btn btn-mint shrink-0">
+              Demander une intégration <ArrowRight size={15} />
             </Link>
           </div>
         </section>

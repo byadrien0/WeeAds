@@ -6,7 +6,7 @@ const links = [
   { href: '/annonceurs', label: 'Annonceurs' },
   { href: '/plateformes', label: 'Plateformes' },
   { href: '/tarifs', label: 'Tarifs' },
-  { href: '/developpeurs', label: 'Développeurs' },
+  { href: '/faq', label: 'FAQ' },
 ]
 
 export function SiteNav() {
