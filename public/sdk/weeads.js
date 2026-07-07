@@ -1,10 +1,10 @@
 /*!
  * WeeAds SDK v1 — monétisation de sites web.
  * Usage :
- *   <script src="https://weeads.com/sdk/weeads.js" data-key="wa_live_..." async></script>
+ *   <script src="https://adnow-production.up.railway.app/sdk/weeads.js" data-key="wa_live_..." async></script>
  *   <div class="weeads-slot" data-format="native"></div>
  * Formats : native (défaut) | banner
- * Docs : https://weeads.com/developpeurs
+ * Docs : https://adnow-production.up.railway.app/developpeurs
  */
 (function () {
   'use strict'
@@ -20,7 +20,7 @@
     try {
       return new URL(script.src).origin + '/api/v1'
     } catch (e) {
-      return 'https://weeads.com/api/v1'
+      return 'https://adnow-production.up.railway.app/api/v1'
     }
   })()
 

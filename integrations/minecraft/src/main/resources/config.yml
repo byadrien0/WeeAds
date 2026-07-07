@@ -1,7 +1,7 @@
-# Configuration du plugin WeeAds — https://weeads.com/plateformes/minecraft
+# Configuration du plugin WeeAds — https://adnow-production.up.railway.app/plateformes/minecraft
 # Crée un placement "Serveur de jeu" sur weeads.com et colle ta clé ici.
 
-api-url: https://weeads.com/api/v1
+api-url: https://adnow-production.up.railway.app/api/v1
 api-key: wa_live_REMPLACE_MOI
 
 # Fréquence de rafraîchissement des campagnes + heartbeat (secondes, min 30).

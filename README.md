@@ -58,7 +58,7 @@ externe (cron Railway, GitHub Actions…) :
 | `/api/cron/weekly-digest` | Chaque lundi | Email récapitulatif des gains hebdo aux éditeurs |
 
 ```bash
-CRON_SECRET=xxx BASE_URL=https://weeads.com node scripts/run-crons.js
+CRON_SECRET=xxx BASE_URL=https://adnow-production.up.railway.app node scripts/run-crons.js
 ```
 
 ## Structure

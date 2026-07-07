@@ -1,7 +1,7 @@
 # Bot Discord WeeAds
 
 Diffuse des embeds sponsorisés (image + bouton) dans un salon de ton serveur
-Discord et sois rémunéré à l'impression via [WeeAds](https://weeads.com).
+Discord et sois rémunéré à l'impression via [WeeAds](https://adnow-production.up.railway.app).
 
 ## Installation
 

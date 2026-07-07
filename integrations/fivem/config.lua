@@ -1,9 +1,9 @@
--- Configuration WeeAds — https://weeads.com/plateformes/fivem
+-- Configuration WeeAds — https://adnow-production.up.railway.app/plateformes/fivem
 -- Crée un placement "Serveur de jeu" (catégorie FiveM) et colle ta clé ici.
 
 Config = {}
 
-Config.ApiUrl = 'https://weeads.com/api/v1'
+Config.ApiUrl = 'https://adnow-production.up.railway.app/api/v1'
 Config.ApiKey = 'wa_live_REMPLACE_MOI'
 
 -- Rafraîchissement des campagnes + heartbeat (secondes, min 30).

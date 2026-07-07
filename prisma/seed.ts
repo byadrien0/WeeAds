@@ -59,7 +59,7 @@ async function main() {
       headline: 'Découvre le nouveau serveur PvP !',
       body: 'Rejoins des milliers de joueurs dès maintenant.',
       ctaText: 'Jouer maintenant',
-      targetUrl: 'https://weeads.com',
+      targetUrl: 'https://adnow-production.up.railway.app',
       linkCode: 'demo-campaign-link-code',
       bidModel: 'CPM',
       bidAmountCents: 200,

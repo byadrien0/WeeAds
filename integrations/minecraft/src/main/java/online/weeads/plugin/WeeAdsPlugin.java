@@ -38,7 +38,7 @@ public final class WeeAdsPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        apiUrl = getConfig().getString("api-url", "https://weeads.com/api/v1").replaceAll("/+$", "");
+        apiUrl = getConfig().getString("api-url", "https://adnow-production.up.railway.app/api/v1").replaceAll("/+$", "");
         apiKey = getConfig().getString("api-key", "");
 
         if (apiKey == null || !apiKey.startsWith("wa_live_")) {

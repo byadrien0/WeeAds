@@ -1,5 +1,5 @@
 // WeeAds pour Rust (Oxide / uMod) — messages sponsorisés dans le chat, rémunérés
-// à l'impression. Docs : https://weeads.com/plateformes/rust
+// à l'impression. Docs : https://adnow-production.up.railway.app/plateformes/rust
 //
 // Installation :
 //   1. Crée un placement "Serveur de jeu" (catégorie Rust) sur weeads.com.
@@ -17,7 +17,7 @@ namespace Oxide.Plugins
     [Description("Diffuse des campagnes WeeAds dans le chat et rémunère à l'impression.")]
     public class WeeAds : CovalencePlugin
     {
-        private string apiUrl = "https://weeads.com/api/v1";
+        private string apiUrl = "https://adnow-production.up.railway.app/api/v1";
         private string apiKey = "wa_live_REMPLACE_MOI";
         private int chatSeconds = 600;
         private readonly List<Dictionary<string, object>> campaigns = new List<Dictionary<string, object>>();

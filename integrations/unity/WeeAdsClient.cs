@@ -1,5 +1,5 @@
 // WeeAds pour Unity — client minimal (UnityWebRequest, aucune dépendance).
-// Docs : https://weeads.com/plateformes/unity
+// Docs : https://adnow-production.up.railway.app/plateformes/unity
 //
 // Usage :
 //   1. Dépose ce fichier dans Assets/WeeAds/.
@@ -43,7 +43,7 @@ namespace WeeAds
         [Header("WeeAds — placement de type Application")]
         [Tooltip("Clé API du placement (wa_live_…), créée sur weeads.com")]
         public string apiKey = "wa_live_REMPLACE_MOI";
-        public string apiUrl = "https://weeads.com/api/v1";
+        public string apiUrl = "https://adnow-production.up.railway.app/api/v1";
 
         public static WeeAdsClient Instance { get; private set; }
 

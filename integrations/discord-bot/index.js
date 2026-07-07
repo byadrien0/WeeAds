@@ -12,7 +12,7 @@ const {
   DISCORD_TOKEN,
   WEEADS_API_KEY,
   CHANNEL_ID,
-  WEEADS_API_URL = 'https://weeads.com/api/v1',
+  WEEADS_API_URL = 'https://adnow-production.up.railway.app/api/v1',
   POST_FREQUENCY_SECONDS = '21600',
 } = process.env
 
