@@ -28,4 +28,6 @@ Projet Maven standard, Java 8+, aucune dépendance embarquée (Spigot fournit Gs
 mvn package
 ```
 
-Le dépôt WeeAds contient un workflow GitHub Actions qui produit le JAR automatiquement.
+Le dépôt WeeAds contient un workflow GitHub Actions qui compile le JAR officiel et
+le publie automatiquement dans `public/integrations/weeads-minecraft.jar` — les
+éditeurs n'ont donc jamais à compiler quoi que ce soit.
