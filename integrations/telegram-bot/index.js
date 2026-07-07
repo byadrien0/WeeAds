@@ -1,5 +1,5 @@
 /**
- * Bot Telegram Adnow — poste un message sponsorisé dans un canal à intervalle
+ * Bot Telegram WeeAds — poste un message sponsorisé dans un canal à intervalle
  * régulier et reporte l'impression. Aucune dépendance (API Bot Telegram + fetch).
  *
  * Démarrage : cp .env.example .env && npm start
@@ -7,24 +7,24 @@
 const {
   TELEGRAM_TOKEN,
   TELEGRAM_CHAT_ID,
-  ADNOW_API_KEY,
-  ADNOW_API_URL = 'https://adnow.online/api/v1',
+  WEEADS_API_KEY,
+  WEEADS_API_URL = 'https://weeads.com/api/v1',
   POST_FREQUENCY_SECONDS = '21600',
 } = process.env
 
-if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID || !ADNOW_API_KEY?.startsWith('adn_live_')) {
-  console.error('[Adnow] TELEGRAM_TOKEN, TELEGRAM_CHAT_ID et ADNOW_API_KEY (adn_live_...) requis (.env).')
+if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID || !WEEADS_API_KEY?.startsWith('wa_live_')) {
+  console.error('[WeeAds] TELEGRAM_TOKEN, TELEGRAM_CHAT_ID et WEEADS_API_KEY (wa_live_...) requis (.env).')
   process.exit(1)
 }
 
-const API = ADNOW_API_URL.replace(/\/+$/, '')
-const H = { Authorization: `Bearer ${ADNOW_API_KEY}`, 'Content-Type': 'application/json' }
+const API = WEEADS_API_URL.replace(/\/+$/, '')
+const H = { Authorization: `Bearer ${WEEADS_API_KEY}`, 'Content-Type': 'application/json' }
 const freq = Math.max(300, parseInt(POST_FREQUENCY_SECONDS, 10) || 21600) * 1000
 
 let campaigns = []
 let rotation = 0
 
-async function adnow(method, path, body) {
+async function weeads(method, path, body) {
   try {
     const r = await fetch(`${API}${path}`, { method, headers: H, body: body ? JSON.stringify(body) : undefined })
     return r.ok ? r.json() : null
@@ -34,8 +34,8 @@ async function adnow(method, path, body) {
 }
 
 async function refresh() {
-  await adnow('POST', '/ping', { version: 'telegram' })
-  const d = await adnow('GET', '/campaigns')
+  await weeads('POST', '/ping', { version: 'telegram' })
+  const d = await weeads('GET', '/campaigns')
   if (d?.campaigns) campaigns = d.campaigns
 }
 
@@ -56,7 +56,7 @@ async function postAd() {
     }),
   }).catch(() => {})
 
-  await adnow('POST', '/impressions', { events: [{ campaignId: c.campaignId, ref: `telegram-${TELEGRAM_CHAT_ID}` }] })
+  await weeads('POST', '/impressions', { events: [{ campaignId: c.campaignId, ref: `telegram-${TELEGRAM_CHAT_ID}` }] })
 }
 
 ;(async () => {
@@ -64,5 +64,5 @@ async function postAd() {
   await postAd()
   setInterval(refresh, 5 * 60 * 1000)
   setInterval(postAd, freq)
-  console.log('[Adnow] Bot Telegram démarré.')
+  console.log('[WeeAds] Bot Telegram démarré.')
 })()

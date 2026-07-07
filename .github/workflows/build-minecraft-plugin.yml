@@ -1,10 +1,16 @@
-name: Build plugin Minecraft
+name: Build plugin Minecraft (JAR officiel)
 
+# Produit le plugin Minecraft PRÉCOMPILÉ (WeeAds.jar) et le publie dans
+# public/integrations/ pour un téléchargement « prêt à déposer ». WeeAds
+# contrôle et héberge l'artefact officiel : l'éditeur ne compile jamais rien.
 on:
   push:
     branches: [main]
-    paths: ['integrations/minecraft/**']
+    paths: ['integrations/minecraft/**', '.github/workflows/build-minecraft-plugin.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,13 +24,30 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build Adnow.jar
+      - name: Build WeeAds.jar
         working-directory: integrations/minecraft
         run: mvn -B package
 
-      - name: Upload artifact
+      - name: Publish JAR as official download
+        run: |
+          mkdir -p public/integrations
+          cp integrations/minecraft/target/WeeAds.jar public/integrations/weeads-minecraft.jar
+
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Adnow.jar
-          path: integrations/minecraft/target/Adnow.jar
+          name: WeeAds.jar
+          path: integrations/minecraft/target/WeeAds.jar
           if-no-files-found: error
+
+      - name: Commit published JAR
+        run: |
+          git config user.name "weeads-ci"
+          git config user.email "ci@weeads.com"
+          if ! git diff --quiet -- public/integrations/weeads-minecraft.jar; then
+            git add public/integrations/weeads-minecraft.jar
+            git commit -m "ci: publie WeeAds.jar compilé [skip ci]"
+            git push
+          else
+            echo "JAR inchangé, rien à committer."
+          fi

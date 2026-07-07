@@ -31,7 +31,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'cdn.discordapp.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       { protocol: 'https', hostname: 'static-cdn.jtvnw.net' },
-      { protocol: 'https', hostname: '*.adnow.online' },
+      { protocol: 'https', hostname: '*.weeads.com' },
     ],
   },
   async headers() {

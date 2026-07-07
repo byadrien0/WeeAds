@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Adnow identity: neon mint + deep forest ink on warm white.
+        // WeeAds identity: neon mint + deep forest ink on warm white.
         ink: '#0c110e',
         mint: {
           DEFAULT: '#2be4a0',

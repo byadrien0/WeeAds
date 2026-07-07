@@ -1,10 +1,10 @@
-// Adnow pour Rust (Oxide / uMod) — messages sponsorisés dans le chat, rémunérés
-// à l'impression. Docs : https://adnow.online/plateformes/rust
+// WeeAds pour Rust (Oxide / uMod) — messages sponsorisés dans le chat, rémunérés
+// à l'impression. Docs : https://weeads.com/plateformes/rust
 //
 // Installation :
-//   1. Crée un placement "Serveur de jeu" (catégorie Rust) sur adnow.online.
+//   1. Crée un placement "Serveur de jeu" (catégorie Rust) sur weeads.com.
 //   2. Place ce fichier dans oxide/plugins/.
-//   3. Configure oxide/config/Adnow.json (généré au 1er chargement) avec ta clé.
+//   3. Configure oxide/config/WeeAds.json (généré au 1er chargement) avec ta clé.
 using System;
 using System.Collections.Generic;
 using Oxide.Core;
@@ -13,12 +13,12 @@ using Oxide.Core.Plugins;
 
 namespace Oxide.Plugins
 {
-    [Info("Adnow", "Adnow", "1.0.0")]
-    [Description("Diffuse des campagnes Adnow dans le chat et rémunère à l'impression.")]
-    public class Adnow : CovalencePlugin
+    [Info("WeeAds", "WeeAds", "1.0.0")]
+    [Description("Diffuse des campagnes WeeAds dans le chat et rémunère à l'impression.")]
+    public class WeeAds : CovalencePlugin
     {
-        private string apiUrl = "https://adnow.online/api/v1";
-        private string apiKey = "adn_live_REMPLACE_MOI";
+        private string apiUrl = "https://weeads.com/api/v1";
+        private string apiKey = "wa_live_REMPLACE_MOI";
         private int chatSeconds = 600;
         private readonly List<Dictionary<string, object>> campaigns = new List<Dictionary<string, object>>();
         private int rotation = 0;
@@ -39,9 +39,9 @@ namespace Oxide.Plugins
 
         private void OnServerInitialized()
         {
-            if (!apiKey.StartsWith("adn_live_"))
+            if (!apiKey.StartsWith("wa_live_"))
             {
-                PrintWarning("Clé API manquante dans config/Adnow.json — plugin inactif.");
+                PrintWarning("Clé API manquante dans config/WeeAds.json — plugin inactif.");
                 return;
             }
             Ping();

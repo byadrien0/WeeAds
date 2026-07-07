@@ -1,17 +1,17 @@
-# Extension WordPress Adnow
+# Extension WordPress WeeAds
 
-Monétise ton site WordPress avec des emplacements Adnow (native/bannière) —
+Monétise ton site WordPress avec des emplacements WeeAds (native/bannière) —
 shortcode, widget, zéro code.
 
 ## Installation
 
-1. Crée un placement **Site web** sur [adnow.online](https://adnow.online) → clé `adn_live_…`.
-2. Zippe le dossier `adnow/` et installe-le via *Extensions → Ajouter → Téléverser*
-   (ou copie `adnow/` dans `wp-content/plugins/`), puis active l'extension.
-3. *Réglages → Adnow* : colle ta clé API.
+1. Crée un placement **Site web** sur [weeads.com](https://weeads.com) → clé `wa_live_…`.
+2. Zippe le dossier `weeads/` et installe-le via *Extensions → Ajouter → Téléverser*
+   (ou copie `weeads/` dans `wp-content/plugins/`), puis active l'extension.
+3. *Réglages → WeeAds* : colle ta clé API.
 4. Insère des annonces :
-   - shortcode `[adnow]` (native) ou `[adnow format="banner"]` dans articles/pages ;
-   - widget **Annonce Adnow** dans une sidebar.
+   - shortcode `[weeads]` (native) ou `[weeads format="banner"]` dans articles/pages ;
+   - widget **Annonce WeeAds** dans une sidebar.
 
-L'extension charge le SDK officiel (`adnow.online/sdk/adnow.js`) : impressions,
-capping et anti-fraude sont gérés côté Adnow. Requiert WordPress 5.8+ et PHP 8.0+.
+L'extension charge le SDK officiel (`weeads.com/sdk/weeads.js`) : impressions,
+capping et anti-fraude sont gérés côté WeeAds. Requiert WordPress 5.8+ et PHP 8.0+.

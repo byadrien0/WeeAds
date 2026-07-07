@@ -1,7 +1,7 @@
-name: Adnow
+name: WeeAds
 version: 1.0.0
-main: online.adnow.plugin.AdnowPlugin
+main: online.weeads.plugin.WeeAdsPlugin
 api-version: "1.13"
-author: Adnow
-description: Diffuse des campagnes Adnow dans le chat et sois rémunéré à l'impression.
-website: https://adnow.online
+author: WeeAds
+description: Diffuse des campagnes WeeAds dans le chat et sois rémunéré à l'impression.
+website: https://weeads.com

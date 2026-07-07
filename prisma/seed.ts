@@ -5,12 +5,12 @@ import { generateApiKey, generateReferralCode } from '../src/lib/crypto'
 const prisma = new PrismaClient()
 
 async function main() {
-  const adminPasswordHash = await bcrypt.hash('AdnowAdmin123!', 12)
+  const adminPasswordHash = await bcrypt.hash('WeeAdsAdmin123!', 12)
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@adnow.online' },
+    where: { email: 'admin@weeads.com' },
     create: {
-      email: 'admin@adnow.online',
-      name: 'Admin Adnow',
+      email: 'admin@weeads.com',
+      name: 'Admin WeeAds',
       passwordHash: adminPasswordHash,
       role: 'SUPER_ADMIN',
       referralCode: generateReferralCode('admin'),
@@ -19,11 +19,11 @@ async function main() {
     update: {},
   })
 
-  const demoPasswordHash = await bcrypt.hash('DemoAdnow123!', 12)
+  const demoPasswordHash = await bcrypt.hash('DemoWeeAds123!', 12)
   const demoUser = await prisma.user.upsert({
-    where: { email: 'demo@adnow.online' },
+    where: { email: 'demo@weeads.com' },
     create: {
-      email: 'demo@adnow.online',
+      email: 'demo@weeads.com',
       name: 'Créateur Démo',
       passwordHash: demoPasswordHash,
       referralCode: generateReferralCode('demo'),
@@ -59,7 +59,7 @@ async function main() {
       headline: 'Découvre le nouveau serveur PvP !',
       body: 'Rejoins des milliers de joueurs dès maintenant.',
       ctaText: 'Jouer maintenant',
-      targetUrl: 'https://adnow.online',
+      targetUrl: 'https://weeads.com',
       linkCode: 'demo-campaign-link-code',
       bidModel: 'CPM',
       bidAmountCents: 200,

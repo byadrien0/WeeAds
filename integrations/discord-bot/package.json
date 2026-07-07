@@ -1,8 +1,8 @@
 {
-  "name": "adnow-discord-bot",
+  "name": "weeads-discord-bot",
   "version": "1.0.0",
   "private": true,
-  "description": "Bot Discord Adnow — embeds sponsorisés dans tes salons, rémunérés à l'impression.",
+  "description": "Bot Discord WeeAds — embeds sponsorisés dans tes salons, rémunérés à l'impression.",
   "type": "module",
   "main": "index.js",
   "scripts": {

@@ -1,9 +1,9 @@
 /**
- * Adnow pour TeamSpeak 3 — messages sponsorisés dans le chat serveur via
+ * WeeAds pour TeamSpeak 3 — messages sponsorisés dans le chat serveur via
  * ServerQuery, rémunérés à l'impression.
  *
  * Démarrage :
- *   cp .env.example .env   (puis remplis la connexion ServerQuery + la clé Adnow)
+ *   cp .env.example .env   (puis remplis la connexion ServerQuery + la clé WeeAds)
  *   npm install && npm start
  */
 import { TeamSpeak, QueryProtocol } from 'ts3-nodejs-library'
@@ -14,18 +14,18 @@ const {
   TS_SERVER_PORT = '9987',
   TS_USERNAME = 'serveradmin',
   TS_PASSWORD,
-  ADNOW_API_KEY,
-  ADNOW_API_URL = 'https://adnow.online/api/v1',
+  WEEADS_API_KEY,
+  WEEADS_API_URL = 'https://weeads.com/api/v1',
   POST_FREQUENCY_SECONDS = '3600',
 } = process.env
 
-if (!TS_PASSWORD || !ADNOW_API_KEY?.startsWith('adn_live_')) {
-  console.error('[Adnow] TS_PASSWORD et ADNOW_API_KEY (adn_live_...) sont requis (.env).')
+if (!TS_PASSWORD || !WEEADS_API_KEY?.startsWith('wa_live_')) {
+  console.error('[WeeAds] TS_PASSWORD et WEEADS_API_KEY (wa_live_...) sont requis (.env).')
   process.exit(1)
 }
 
-const API = ADNOW_API_URL.replace(/\/+$/, '')
-const HEADERS = { Authorization: `Bearer ${ADNOW_API_KEY}`, 'Content-Type': 'application/json' }
+const API = WEEADS_API_URL.replace(/\/+$/, '')
+const HEADERS = { Authorization: `Bearer ${WEEADS_API_KEY}`, 'Content-Type': 'application/json' }
 const frequencyMs = Math.max(300, parseInt(POST_FREQUENCY_SECONDS, 10) || 3600) * 1000
 
 let campaigns = []
@@ -39,12 +39,12 @@ async function api(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     })
     if (!res.ok) {
-      console.warn(`[Adnow] ${path} → HTTP ${res.status}`)
+      console.warn(`[WeeAds] ${path} → HTTP ${res.status}`)
       return null
     }
     return await res.json()
   } catch (err) {
-    console.warn(`[Adnow] ${path} injoignable :`, err.message)
+    console.warn(`[WeeAds] ${path} injoignable :`, err.message)
     return null
   }
 }
@@ -57,9 +57,9 @@ async function main() {
     serverport: parseInt(TS_SERVER_PORT, 10),
     username: TS_USERNAME,
     password: TS_PASSWORD,
-    nickname: 'Adnow',
+    nickname: 'WeeAds',
   })
-  console.log('[Adnow] Connecté au ServerQuery TeamSpeak.')
+  console.log('[WeeAds] Connecté au ServerQuery TeamSpeak.')
 
   async function refresh() {
     const clients = await ts.clientList({ clientType: 0 }).catch(() => [])
@@ -93,6 +93,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[Adnow] Erreur fatale :', err.message)
+  console.error('[WeeAds] Erreur fatale :', err.message)
   process.exit(1)
 })

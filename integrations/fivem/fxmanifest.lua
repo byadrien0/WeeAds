@@ -1,9 +1,9 @@
 fx_version 'cerulean'
 game 'gta5'
 
-name 'adnow'
-description 'Adnow — messages sponsorisés dans le chat et rémunération à l\'impression'
-author 'Adnow'
+name 'weeads'
+description 'WeeAds — messages sponsorisés dans le chat et rémunération à l\'impression'
+author 'WeeAds'
 version '1.0.0'
 
 server_scripts {

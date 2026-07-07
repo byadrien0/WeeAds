@@ -1,60 +1,60 @@
 <?php
 /**
- * Plugin Name: Adnow
- * Plugin URI:  https://adnow.online/plateformes/wordpress
- * Description: Emplacements publicitaires Adnow (native/bannière) via shortcode [adnow] ou widget — rémunération à l'impression.
+ * Plugin Name: WeeAds
+ * Plugin URI:  https://weeads.com/plateformes/wordpress
+ * Description: Emplacements publicitaires WeeAds (native/bannière) via shortcode [weeads] ou widget — rémunération à l'impression.
  * Version:     1.0.0
- * Author:      Adnow
- * Author URI:  https://adnow.online
+ * Author:      WeeAds
+ * Author URI:  https://weeads.com
  * License:     GPL-2.0-or-later
- * Text Domain: adnow
+ * Text Domain: weeads
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-const ADNOW_OPTION_KEY = 'adnow_api_key';
-const ADNOW_SDK_URL    = 'https://adnow.online/sdk/adnow.js';
+const WEEADS_OPTION_KEY = 'weeads_api_key';
+const WEEADS_SDK_URL    = 'https://weeads.com/sdk/weeads.js';
 
 /* -------------------------------------------------------------------------
- * Réglages (Réglages → Adnow)
+ * Réglages (Réglages → WeeAds)
  * ---------------------------------------------------------------------- */
 
 add_action('admin_menu', function () {
-    add_options_page('Adnow', 'Adnow', 'manage_options', 'adnow', 'adnow_settings_page');
+    add_options_page('WeeAds', 'WeeAds', 'manage_options', 'weeads', 'weeads_settings_page');
 });
 
 add_action('admin_init', function () {
-    register_setting('adnow', ADNOW_OPTION_KEY, [
+    register_setting('weeads', WEEADS_OPTION_KEY, [
         'type'              => 'string',
         'sanitize_callback' => function ($value) {
             $value = trim((string) $value);
-            return (str_starts_with($value, 'adn_live_') || $value === '') ? $value : '';
+            return (str_starts_with($value, 'wa_live_') || $value === '') ? $value : '';
         },
     ]);
 });
 
-function adnow_settings_page(): void
+function weeads_settings_page(): void
 {
     ?>
     <div class="wrap">
-        <h1>Adnow</h1>
+        <h1>WeeAds</h1>
         <p>
             Colle la clé API de ton placement <strong>Site web</strong> créé sur
-            <a href="https://adnow.online" target="_blank" rel="noopener">adnow.online</a>,
-            puis insère des emplacements avec le shortcode <code>[adnow]</code> ou
-            <code>[adnow format="banner"]</code>.
+            <a href="https://weeads.com" target="_blank" rel="noopener">weeads.com</a>,
+            puis insère des emplacements avec le shortcode <code>[weeads]</code> ou
+            <code>[weeads format="banner"]</code>.
         </p>
         <form method="post" action="options.php">
-            <?php settings_fields('adnow'); ?>
+            <?php settings_fields('weeads'); ?>
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row"><label for="adnow_api_key">Clé API de placement</label></th>
+                    <th scope="row"><label for="weeads_api_key">Clé API de placement</label></th>
                     <td>
-                        <input type="text" id="adnow_api_key" name="<?php echo esc_attr(ADNOW_OPTION_KEY); ?>"
-                               value="<?php echo esc_attr(get_option(ADNOW_OPTION_KEY, '')); ?>"
-                               class="regular-text" placeholder="adn_live_…">
+                        <input type="text" id="weeads_api_key" name="<?php echo esc_attr(WEEADS_OPTION_KEY); ?>"
+                               value="<?php echo esc_attr(get_option(WEEADS_OPTION_KEY, '')); ?>"
+                               class="regular-text" placeholder="wa_live_…">
                     </td>
                 </tr>
             </table>
@@ -69,49 +69,49 @@ function adnow_settings_page(): void
  * ---------------------------------------------------------------------- */
 
 add_action('wp_enqueue_scripts', function () {
-    $key = get_option(ADNOW_OPTION_KEY, '');
+    $key = get_option(WEEADS_OPTION_KEY, '');
     if (!$key) {
         return;
     }
-    wp_enqueue_script('adnow-sdk', ADNOW_SDK_URL, [], '1.0.0', ['strategy' => 'async']);
+    wp_enqueue_script('weeads-sdk', WEEADS_SDK_URL, [], '1.0.0', ['strategy' => 'async']);
     add_filter('script_loader_tag', function ($tag, $handle) use ($key) {
-        if ($handle === 'adnow-sdk') {
+        if ($handle === 'weeads-sdk') {
             $tag = str_replace(' src=', ' data-key="' . esc_attr($key) . '" src=', $tag);
         }
         return $tag;
     }, 10, 2);
 });
 
-/** Shortcode [adnow format="native|banner"] */
-add_shortcode('adnow', function ($atts) {
-    if (!get_option(ADNOW_OPTION_KEY, '')) {
+/** Shortcode [weeads format="native|banner"] */
+add_shortcode('weeads', function ($atts) {
+    if (!get_option(WEEADS_OPTION_KEY, '')) {
         return current_user_can('manage_options')
-            ? '<p><em>[Adnow] Renseigne ta clé API dans Réglages → Adnow.</em></p>'
+            ? '<p><em>[WeeAds] Renseigne ta clé API dans Réglages → WeeAds.</em></p>'
             : '';
     }
-    $atts   = shortcode_atts(['format' => 'native'], $atts, 'adnow');
+    $atts   = shortcode_atts(['format' => 'native'], $atts, 'weeads');
     $format = in_array($atts['format'], ['native', 'banner'], true) ? $atts['format'] : 'native';
-    return '<div class="adnow-slot" data-format="' . esc_attr($format) . '"></div>';
+    return '<div class="weeads-slot" data-format="' . esc_attr($format) . '"></div>';
 });
 
-/** Widget « Annonce Adnow » pour les sidebars. */
+/** Widget « Annonce WeeAds » pour les sidebars. */
 add_action('widgets_init', function () {
-    register_widget(Adnow_Widget::class);
+    register_widget(WeeAds_Widget::class);
 });
 
-class Adnow_Widget extends WP_Widget
+class WeeAds_Widget extends WP_Widget
 {
     public function __construct()
     {
-        parent::__construct('adnow_widget', 'Annonce Adnow', [
-            'description' => 'Affiche un emplacement publicitaire Adnow.',
+        parent::__construct('weeads_widget', 'Annonce WeeAds', [
+            'description' => 'Affiche un emplacement publicitaire WeeAds.',
         ]);
     }
 
     public function widget($args, $instance)
     {
         echo $args['before_widget'];
-        echo do_shortcode('[adnow format="' . esc_attr($instance['format'] ?? 'native') . '"]');
+        echo do_shortcode('[weeads format="' . esc_attr($instance['format'] ?? 'native') . '"]');
         echo $args['after_widget'];
     }
 

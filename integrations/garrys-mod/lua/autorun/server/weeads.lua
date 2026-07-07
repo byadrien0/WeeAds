@@ -1,11 +1,11 @@
--- Adnow pour Garry's Mod — messages sponsorisés dans le chat, rémunérés à
--- l'impression. Docs : https://adnow.online/plateformes/garrys-mod
+-- WeeAds pour Garry's Mod — messages sponsorisés dans le chat, rémunérés à
+-- l'impression. Docs : https://weeads.com/plateformes/garrys-mod
 --
--- Installation : place ce dossier dans garrysmod/addons/adnow/ puis renseigne
+-- Installation : place ce dossier dans garrysmod/addons/weeads/ puis renseigne
 -- ta clé ci-dessous (placement "Serveur de jeu"). Server-side uniquement.
 
-local API_URL = "https://adnow.online/api/v1"
-local API_KEY = "adn_live_REMPLACE_MOI"
+local API_URL = "https://weeads.com/api/v1"
+local API_KEY = "wa_live_REMPLACE_MOI"
 local CHAT_FREQUENCY = 600 -- secondes
 local POLL = 60
 
@@ -62,13 +62,13 @@ local function broadcastAd()
   })
 end
 
-if not string.StartWith(API_KEY, "adn_live_") then
-  print("[Adnow] Clé API manquante dans adnow.lua — addon inactif.")
+if not string.StartWith(API_KEY, "wa_live_") then
+  print("[WeeAds] Clé API manquante dans weeads.lua — addon inactif.")
   return
 end
 
-hook.Add("Initialize", "Adnow_Init", function()
+hook.Add("Initialize", "WeeAds_Init", function()
   ping(); refresh()
-  timer.Create("Adnow_Poll", POLL, 0, function() ping(); refresh() end)
-  timer.Create("Adnow_Chat", math.max(60, CHAT_FREQUENCY), 0, broadcastAd)
+  timer.Create("WeeAds_Poll", POLL, 0, function() ping(); refresh() end)
+  timer.Create("WeeAds_Chat", math.max(60, CHAT_FREQUENCY), 0, broadcastAd)
 end)

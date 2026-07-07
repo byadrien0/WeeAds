@@ -1,15 +1,15 @@
-# Plugin Adnow pour Minecraft (Spigot / Paper 1.13+)
+# Plugin WeeAds pour Minecraft (Spigot / Paper 1.13+)
 
 Diffuse des messages sponsorisés cliquables dans le chat de ton serveur et sois
-rémunéré à chaque impression, via [Adnow](https://adnow.online).
+rémunéré à chaque impression, via [WeeAds](https://weeads.com).
 
 ## Installation
 
-1. Crée un placement **Serveur de jeu** sur [adnow.online](https://adnow.online) et récupère ta clé `adn_live_…`.
-2. Télécharge `Adnow.jar` (ou compile : `mvn package` → `target/Adnow.jar`).
+1. Crée un placement **Serveur de jeu** sur [weeads.com](https://weeads.com) et récupère ta clé `wa_live_…`.
+2. Télécharge `WeeAds.jar` (ou compile : `mvn package` → `target/WeeAds.jar`).
 3. Dépose le JAR dans `plugins/` et démarre le serveur une fois.
-4. Renseigne `api-key` dans `plugins/Adnow/config.yml`, puis redémarre.
-5. Sur adnow.online, ton placement passe au vert dès le premier ping ; rejoins des
+4. Renseigne `api-key` dans `plugins/WeeAds/config.yml`, puis redémarre.
+5. Sur weeads.com, ton placement passe au vert dès le premier ping ; rejoins des
    campagnes depuis la marketplace (ou active l'auto-fill).
 
 ## Fonctionnement
@@ -18,7 +18,7 @@ rémunéré à chaque impression, via [Adnow](https://adnow.online).
 - Un message sponsorisé (rotation entre campagnes) toutes les `chat-frequency-seconds`,
   avec lien cliquable tracké.
 - Impressions reportées par lot (une par joueur en ligne à chaque diffusion) —
-  le capping de fréquence et l'anti-fraude sont appliqués côté Adnow.
+  le capping de fréquence et l'anti-fraude sont appliqués côté WeeAds.
 
 ## Build
 
@@ -28,4 +28,4 @@ Projet Maven standard, Java 8+, aucune dépendance embarquée (Spigot fournit Gs
 mvn package
 ```
 
-Le dépôt Adnow contient un workflow GitHub Actions qui produit le JAR automatiquement.
+Le dépôt WeeAds contient un workflow GitHub Actions qui produit le JAR automatiquement.

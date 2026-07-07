@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Adnow startup on Railway.
+# WeeAds startup on Railway.
 # Database: Railway PostgreSQL via DATABASE_URL (add a Postgres service and
 # reference its DATABASE_URL on this service — see README.md).
 set -e

@@ -4,13 +4,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>online.adnow</groupId>
-  <artifactId>adnow-minecraft</artifactId>
+  <groupId>online.weeads</groupId>
+  <artifactId>weeads-minecraft</artifactId>
   <version>1.0.0</version>
   <packaging>jar</packaging>
 
-  <name>Adnow</name>
-  <description>Diffuse des campagnes Adnow dans le chat de ton serveur Minecraft et sois rémunéré.</description>
+  <name>WeeAds</name>
+  <description>Diffuse des campagnes WeeAds dans le chat de ton serveur Minecraft et sois rémunéré.</description>
 
   <properties>
     <maven.compiler.source>1.8</maven.compiler.source>
@@ -43,6 +43,6 @@
   </dependencies>
 
   <build>
-    <finalName>Adnow</finalName>
+    <finalName>WeeAds</finalName>
   </build>
 </project>

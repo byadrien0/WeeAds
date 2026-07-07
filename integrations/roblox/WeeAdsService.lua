@@ -1,22 +1,22 @@
 --!strict
--- Adnow pour Roblox — ModuleScript serveur (HttpService).
--- Docs : https://adnow.online/plateformes/roblox
+-- WeeAds pour Roblox — ModuleScript serveur (HttpService).
+-- Docs : https://weeads.com/plateformes/roblox
 --
 -- Installation :
 --   1. Active "Allow HTTP Requests" dans Game Settings > Security.
 --   2. Place ce ModuleScript dans ServerScriptService.
 --   3. Dans un Script serveur :
---        local Adnow = require(game.ServerScriptService.AdnowService)
---        Adnow.Start("adn_live_TA_CLE")
---      Puis affiche les campagnes dans ton UI et appelle Adnow.ReportImpression.
+--        local WeeAds = require(game.ServerScriptService.WeeAdsService)
+--        WeeAds.Start("wa_live_TA_CLE")
+--      Puis affiche les campagnes dans ton UI et appelle WeeAds.ReportImpression.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
-local Adnow = {}
-Adnow.__index = Adnow
+local WeeAds = {}
+WeeAds.__index = WeeAds
 
-local API_URL = "https://adnow.online/api/v1"
+local API_URL = "https://weeads.com/api/v1"
 local apiKey: string? = nil
 local campaigns: { any } = {}
 local rotation = 0
@@ -41,21 +41,21 @@ local function request(method: string, path: string, body: any): any?
 end
 
 --- Récupère la prochaine campagne (rotation), ou nil.
-function Adnow.GetAd(): any?
+function WeeAds.GetAd(): any?
 	if #campaigns == 0 then return nil end
 	rotation = rotation % #campaigns + 1
 	return campaigns[rotation]
 end
 
 --- À appeler quand une pub est affichée à un joueur.
-function Adnow.ReportImpression(campaignId: string, player: Player)
+function WeeAds.ReportImpression(campaignId: string, player: Player)
 	task.spawn(function()
 		request("POST", "/impressions", { events = { { campaignId = campaignId, ref = tostring(player.UserId) } } })
 	end)
 end
 
 --- Démarre le service : ping + rafraîchissement périodique des campagnes.
-function Adnow.Start(key: string)
+function WeeAds.Start(key: string)
 	apiKey = key
 	task.spawn(function()
 		while true do
@@ -69,4 +69,4 @@ function Adnow.Start(key: string)
 	end)
 end
 
-return Adnow
+return WeeAds

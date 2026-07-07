@@ -1,28 +1,28 @@
 /**
- * Bot Discord Adnow — diffuse des embeds sponsorisés dans un salon et reporte
- * les impressions à Adnow (rémunération à l'impression).
+ * Bot Discord WeeAds — diffuse des embeds sponsorisés dans un salon et reporte
+ * les impressions à WeeAds (rémunération à l'impression).
  *
  * Démarrage :
- *   cp .env.example .env   (puis remplis DISCORD_TOKEN, ADNOW_API_KEY, CHANNEL_ID)
+ *   cp .env.example .env   (puis remplis DISCORD_TOKEN, WEEADS_API_KEY, CHANNEL_ID)
  *   npm install && npm start
  */
 import { Client, GatewayIntentBits, EmbedBuilder } from 'discord.js'
 
 const {
   DISCORD_TOKEN,
-  ADNOW_API_KEY,
+  WEEADS_API_KEY,
   CHANNEL_ID,
-  ADNOW_API_URL = 'https://adnow.online/api/v1',
+  WEEADS_API_URL = 'https://weeads.com/api/v1',
   POST_FREQUENCY_SECONDS = '21600',
 } = process.env
 
-if (!DISCORD_TOKEN || !ADNOW_API_KEY?.startsWith('adn_live_') || !CHANNEL_ID) {
-  console.error('[Adnow] DISCORD_TOKEN, ADNOW_API_KEY (adn_live_...) et CHANNEL_ID sont requis (.env).')
+if (!DISCORD_TOKEN || !WEEADS_API_KEY?.startsWith('wa_live_') || !CHANNEL_ID) {
+  console.error('[WeeAds] DISCORD_TOKEN, WEEADS_API_KEY (wa_live_...) et CHANNEL_ID sont requis (.env).')
   process.exit(1)
 }
 
-const API = ADNOW_API_URL.replace(/\/+$/, '')
-const HEADERS = { Authorization: `Bearer ${ADNOW_API_KEY}`, 'Content-Type': 'application/json' }
+const API = WEEADS_API_URL.replace(/\/+$/, '')
+const HEADERS = { Authorization: `Bearer ${WEEADS_API_KEY}`, 'Content-Type': 'application/json' }
 const frequencyMs = Math.max(300, parseInt(POST_FREQUENCY_SECONDS, 10) || 21600) * 1000
 
 let campaigns = []
@@ -36,12 +36,12 @@ async function api(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     })
     if (!res.ok) {
-      console.warn(`[Adnow] ${path} → HTTP ${res.status}`)
+      console.warn(`[WeeAds] ${path} → HTTP ${res.status}`)
       return null
     }
     return await res.json()
   } catch (err) {
-    console.warn(`[Adnow] ${path} injoignable :`, err.message)
+    console.warn(`[WeeAds] ${path} injoignable :`, err.message)
     return null
   }
 }
@@ -57,7 +57,7 @@ async function postAd(client) {
   if (campaigns.length === 0) return
   const channel = await client.channels.fetch(CHANNEL_ID).catch(() => null)
   if (!channel?.isTextBased()) {
-    console.warn('[Adnow] Salon introuvable ou non textuel :', CHANNEL_ID)
+    console.warn('[WeeAds] Salon introuvable ou non textuel :', CHANNEL_ID)
     return
   }
 
@@ -69,7 +69,7 @@ async function postAd(client) {
     .setTitle(c.headline || 'Découvre notre partenaire')
     .setDescription(c.body || null)
     .setURL(c.trackedUrl)
-    .setFooter({ text: 'Sponsorisé · Adnow' })
+    .setFooter({ text: 'Sponsorisé · WeeAds' })
 
   const creative = c.creatives?.find((cr) => cr.assetUrl)
   if (creative?.assetUrl) embed.setImage(creative.assetUrl)
@@ -92,7 +92,7 @@ async function postAd(client) {
 const client = new Client({ intents: [GatewayIntentBits.Guilds] })
 
 client.once('ready', async () => {
-  console.log(`[Adnow] Connecté en tant que ${client.user.tag}`)
+  console.log(`[WeeAds] Connecté en tant que ${client.user.tag}`)
   await refresh(client)
   await postAd(client)
   setInterval(() => refresh(client), 5 * 60 * 1000)

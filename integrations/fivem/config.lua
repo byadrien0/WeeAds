@@ -1,10 +1,10 @@
--- Configuration Adnow — https://adnow.online/plateformes/fivem
+-- Configuration WeeAds — https://weeads.com/plateformes/fivem
 -- Crée un placement "Serveur de jeu" (catégorie FiveM) et colle ta clé ici.
 
 Config = {}
 
-Config.ApiUrl = 'https://adnow.online/api/v1'
-Config.ApiKey = 'adn_live_REMPLACE_MOI'
+Config.ApiUrl = 'https://weeads.com/api/v1'
+Config.ApiKey = 'wa_live_REMPLACE_MOI'
 
 -- Rafraîchissement des campagnes + heartbeat (secondes, min 30).
 Config.PollIntervalSeconds = 60

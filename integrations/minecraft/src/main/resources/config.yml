@@ -1,8 +1,8 @@
-# Configuration du plugin Adnow — https://adnow.online/plateformes/minecraft
-# Crée un placement "Serveur de jeu" sur adnow.online et colle ta clé ici.
+# Configuration du plugin WeeAds — https://weeads.com/plateformes/minecraft
+# Crée un placement "Serveur de jeu" sur weeads.com et colle ta clé ici.
 
-api-url: https://adnow.online/api/v1
-api-key: adn_live_REMPLACE_MOI
+api-url: https://weeads.com/api/v1
+api-key: wa_live_REMPLACE_MOI
 
 # Fréquence de rafraîchissement des campagnes + heartbeat (secondes, min 30).
 poll-interval-seconds: 60

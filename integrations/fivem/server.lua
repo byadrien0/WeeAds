@@ -1,9 +1,9 @@
 --[[
-  Resource Adnow pour FiveM (server-side uniquement).
+  Resource WeeAds pour FiveM (server-side uniquement).
   - Heartbeat + récupération des campagnes actives.
   - Message sponsorisé dans le chat à intervalle configurable (rotation).
   - Impressions reportées par lot (une par joueur connecté à chaque diffusion).
-  L'anti-fraude, le capping et la facturation sont gérés côté Adnow.
+  L'anti-fraude, le capping et la facturation sont gérés côté WeeAds.
 ]]
 
 local campaigns = {}
@@ -13,7 +13,7 @@ local function headers()
   return {
     ['Authorization'] = 'Bearer ' .. Config.ApiKey,
     ['Content-Type'] = 'application/json',
-    ['User-Agent'] = 'Adnow-FiveM/1.0',
+    ['User-Agent'] = 'WeeAds-FiveM/1.0',
   }
 end
 
@@ -21,7 +21,7 @@ local function ping()
   local body = json.encode({ playerCount = #GetPlayers(), version = 'fivem' })
   PerformHttpRequest(Config.ApiUrl .. '/ping', function(status)
     if status < 200 or status >= 300 then
-      print(('[Adnow] ping → HTTP %s'):format(status))
+      print(('[WeeAds] ping → HTTP %s'):format(status))
     end
   end, 'POST', body, headers())
 end
@@ -67,12 +67,12 @@ local function broadcastAd()
 end
 
 CreateThread(function()
-  if not Config.ApiKey or not Config.ApiKey:find('^adn_live_') then
-    print('[Adnow] Clé API manquante dans config.lua (adn_live_...). Resource inactive.')
+  if not Config.ApiKey or not Config.ApiKey:find('^wa_live_') then
+    print('[WeeAds] Clé API manquante dans config.lua (wa_live_...). Resource inactive.')
     return
   end
 
-  -- Premier ping immédiat : active le placement côté Adnow.
+  -- Premier ping immédiat : active le placement côté WeeAds.
   ping()
   refreshCampaigns()
 

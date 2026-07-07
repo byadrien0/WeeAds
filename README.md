@@ -1,4 +1,4 @@
-# Adnow
+# WeeAds
 
 La régie publicitaire pour serveurs de jeux, sites, applications et communautés Discord. Réécriture complète en
 **Next.js 14 / TypeScript / Prisma / PostgreSQL**.
@@ -17,7 +17,7 @@ La régie publicitaire pour serveurs de jeux, sites, applications et communauté
 - Campagnes multi-format : texte, bannière image, vidéo, offre récompensée — ciblage par plateforme, catégorie, pays.
 - Intégration générique (n'importe quel jeu/site/app) via API REST signée + webhooks HMAC — voir [`/developpeurs`](./src/app/developpeurs).
 - Système de **boost de rémunération** (`src/lib/boost.ts`) : multiplicateur basé sur le CTR relatif, la régularité, le palier de volume et le parrainage actif.
-- **Programme d'affiliation** (`src/lib/affiliate.ts`) : commissions financées par la marge Adnow, jamais déduites du filleul.
+- **Programme d'affiliation** (`src/lib/affiliate.ts`) : commissions financées par la marge WeeAds, jamais déduites du filleul.
 - Portefeuille, retraits (Stripe Connect / PayPal / virement / crypto), facturation Stripe.
 - Panel admin : modération des campagnes, gestion utilisateurs/placements, retraits, journal d'audit, feature flags.
 - Pages légales complètes (CGU, CGV, confidentialité RGPD, mentions légales, cookies, charte d'affiliation, politique de contenu publicitaire) dans `src/app/legal/`.
@@ -38,8 +38,8 @@ npm run dev                    # http://localhost:3001
 
 Comptes créés par `db:seed` :
 
-- `admin@adnow.online` / `AdnowAdmin123!` (SUPER_ADMIN)
-- `demo@adnow.online` / `DemoAdnow123!` (utilisateur avec un placement + une campagne de démo)
+- `admin@weeads.com` / `WeeAdsAdmin123!` (SUPER_ADMIN)
+- `demo@weeads.com` / `DemoWeeAds123!` (utilisateur avec un placement + une campagne de démo)
 
 > Si Docker n'est pas disponible, pointe `DATABASE_URL` dans `.env.local` vers n'importe quelle instance
 > PostgreSQL accessible (Railway, Supabase, Neon…), puis lance `npm run db:push`.
@@ -58,7 +58,7 @@ externe (cron Railway, GitHub Actions…) :
 | `/api/cron/weekly-digest` | Chaque lundi | Email récapitulatif des gains hebdo aux éditeurs |
 
 ```bash
-CRON_SECRET=xxx BASE_URL=https://adnow.online node scripts/run-crons.js
+CRON_SECRET=xxx BASE_URL=https://weeads.com node scripts/run-crons.js
 ```
 
 ## Structure
@@ -83,13 +83,13 @@ prisma/schema.prisma Modèle de données complet
 
 Le projet est prêt pour Railway (Nixpacks) : `railway.json` + `nixpacks.toml` + `deploy/railway-start.sh`.
 
-1. **Nouveau projet Railway** → *Deploy from GitHub repo* → sélectionner `byadrien0/Adnow`.
+1. **Nouveau projet Railway** → *Deploy from GitHub repo* → sélectionner `byadrien0/WeeAds`.
 2. **Ajouter un service PostgreSQL** dans le même projet Railway (bouton *+ New* → *Database* → *PostgreSQL*).
-   Railway expose sa variable `DATABASE_URL` — référence-la dans le service Adnow (*Variables* → *New Variable* →
+   Railway expose sa variable `DATABASE_URL` — référence-la dans le service WeeAds (*Variables* → *New Variable* →
    *Add Reference* → choisir `DATABASE_URL` du service Postgres), ou copie sa valeur directement.
-3. **Variables d'environnement** à définir sur le service Adnow (voir `.env.example` pour la liste complète) :
+3. **Variables d'environnement** à définir sur le service WeeAds (voir `.env.example` pour la liste complète) :
    - `DATABASE_URL` (référence au service Postgres)
-   - `NEXTAUTH_URL` et `NEXT_PUBLIC_BASE_URL` → l'URL publique Railway (ou ton domaine `adnow.online`)
+   - `NEXTAUTH_URL` et `NEXT_PUBLIC_BASE_URL` → l'URL publique Railway (ou ton domaine `weeads.com`)
    - `NEXTAUTH_SECRET` → `openssl rand -base64 32`
    - `ENCRYPTION_KEY` → `openssl rand -hex 32`
    - `CRON_SECRET` → une valeur aléatoire, réutilisée pour les jobs boost/affiliation
@@ -99,10 +99,10 @@ Le projet est prêt pour Railway (Nixpacks) : `railway.json` + `nixpacks.toml` +
 4. **Déploiement** : Railway détecte `nixpacks.toml`, exécute `npm ci` puis `npm run build`. Au démarrage,
    `deploy/railway-start.sh` applique le schéma Prisma (`prisma db push`) avant de lancer `next start` — pas de
    migration manuelle nécessaire au premier déploiement.
-5. **Domaine** : dans *Settings → Networking*, génère un domaine Railway ou attache `adnow.online` (CNAME).
+5. **Domaine** : dans *Settings → Networking*, génère un domaine Railway ou attache `weeads.com` (CNAME).
 6. **Recalcul boost/affiliation** : ajoute un *Cron Job* Railway (ou GitHub Actions) qui appelle
    `node scripts/run-crons.js` avec `CRON_SECRET` et `BASE_URL` définis, à la fréquence souhaitée (ex. toutes les nuits).
 
 Une fois en ligne, crée ton premier compte admin en t'inscrivant normalement puis en passant son rôle à
 `SUPER_ADMIN` directement en base (`UPDATE "User" SET role = 'SUPER_ADMIN' WHERE email = '...'`), ou via
-`npm run db:seed` pointé sur la base de prod (crée un compte `admin@adnow.online` de démonstration — à supprimer/modifier ensuite).
+`npm run db:seed` pointé sur la base de prod (crée un compte `admin@weeads.com` de démonstration — à supprimer/modifier ensuite).

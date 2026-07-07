@@ -1,4 +1,4 @@
-package online.adnow.plugin;
+package online.weeads.plugin;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Plugin Adnow pour Spigot/Paper 1.13+.
- * - Ping périodique (heartbeat) : active le placement côté Adnow.
+ * Plugin WeeAds pour Spigot/Paper 1.13+.
+ * - Ping périodique (heartbeat) : active le placement côté WeeAds.
  * - Récupère les campagnes actives et diffuse un message sponsorisé cliquable
  *   dans le chat à intervalle configurable.
  * - Reporte les impressions par lot (une par joueur en ligne à chaque diffusion).
  * Aucune dépendance externe : HttpURLConnection + Gson (embarqué par Spigot).
  */
-public final class AdnowPlugin extends JavaPlugin {
+public final class WeeAdsPlugin extends JavaPlugin {
 
     private String apiUrl;
     private String apiKey;
@@ -38,11 +38,11 @@ public final class AdnowPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        apiUrl = getConfig().getString("api-url", "https://adnow.online/api/v1").replaceAll("/+$", "");
+        apiUrl = getConfig().getString("api-url", "https://weeads.com/api/v1").replaceAll("/+$", "");
         apiKey = getConfig().getString("api-key", "");
 
-        if (apiKey == null || !apiKey.startsWith("adn_live_")) {
-            getLogger().severe("Clé API manquante ou invalide dans config.yml (api-key: adn_live_...). Plugin désactivé.");
+        if (apiKey == null || !apiKey.startsWith("wa_live_")) {
+            getLogger().severe("Clé API manquante ou invalide dans config.yml (api-key: wa_live_...). Plugin désactivé.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -59,7 +59,7 @@ public final class AdnowPlugin extends JavaPlugin {
         // Diffusion chat (le broadcast repasse sur le thread principal).
         Bukkit.getScheduler().runTaskTimerAsynchronously(this, this::broadcastAd, chatTicks, chatTicks);
 
-        getLogger().info("Adnow activé — placement en cours de vérification (premier ping envoyé).");
+        getLogger().info("WeeAds activé — placement en cours de vérification (premier ping envoyé).");
     }
 
     /* ------------------------------------------------------------------ */
@@ -135,7 +135,7 @@ public final class AdnowPlugin extends JavaPlugin {
             conn.setReadTimeout(8000);
             conn.setRequestProperty("Authorization", "Bearer " + apiKey);
             conn.setRequestProperty("Content-Type", "application/json");
-            conn.setRequestProperty("User-Agent", "Adnow-Minecraft/1.0");
+            conn.setRequestProperty("User-Agent", "WeeAds-Minecraft/1.0");
             if (body != null) {
                 conn.setDoOutput(true);
                 try (OutputStream os = conn.getOutputStream()) {
@@ -144,7 +144,7 @@ public final class AdnowPlugin extends JavaPlugin {
             }
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {
-                getLogger().warning("Adnow " + path + " → HTTP " + code);
+                getLogger().warning("WeeAds " + path + " → HTTP " + code);
                 return null;
             }
             StringBuilder sb = new StringBuilder();
@@ -154,7 +154,7 @@ public final class AdnowPlugin extends JavaPlugin {
             }
             return sb.toString();
         } catch (Exception e) {
-            getLogger().warning("Adnow " + path + " injoignable : " + e.getMessage());
+            getLogger().warning("WeeAds " + path + " injoignable : " + e.getMessage());
             return null;
         }
     }

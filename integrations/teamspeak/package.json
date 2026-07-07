@@ -1,8 +1,8 @@
 {
-  "name": "adnow-teamspeak",
+  "name": "weeads-teamspeak",
   "version": "1.0.0",
   "private": true,
-  "description": "Adnow pour TeamSpeak 3 — messages sponsorisés via ServerQuery.",
+  "description": "WeeAds pour TeamSpeak 3 — messages sponsorisés via ServerQuery.",
   "type": "module",
   "main": "index.js",
   "scripts": {
