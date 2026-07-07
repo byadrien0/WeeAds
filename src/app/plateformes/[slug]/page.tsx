@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import * as Icons from 'lucide-react'
 import { ArrowRight, ArrowLeft, Plug, Download, Clock, Gauge, Zap, CheckCircle2, ExternalLink } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
+import { PlatformIcon } from '@/components/PlatformIcon'
 import { INTEGRATIONS, getIntegration, INSTALL_LABELS } from '@/lib/integrations-catalog'
 
 const DIFFICULTY_TONE: Record<string, string> = {
@@ -20,11 +20,6 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   const integration = getIntegration(params.slug)
   if (!integration) return { title: 'Intégration introuvable' }
   return { title: `${integration.name} — Installation`, description: integration.intro.slice(0, 160) }
-}
-
-function IconFor({ name, className }: { name: string; className?: string }) {
-  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[name] ?? Plug
-  return <Cmp size={22} className={className} />
 }
 
 export default function IntegrationPage({ params }: { params: { slug: string } }) {
@@ -44,9 +39,7 @@ export default function IntegrationPage({ params }: { params: { slug: string } }
               <ArrowLeft size={14} /> Toutes les plateformes
             </Link>
             <div className="mt-5 flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-panel bg-mint-soft">
-                <IconFor name={integration.icon} className="text-deep" />
-              </div>
+              <PlatformIcon slug={integration.slug} lucide={integration.icon} tile={56} glyph={28} />
               <div>
                 <h1 className="page-heading-title text-3xl">{integration.name}</h1>
                 <p className="text-muted mt-1">{integration.tagline}</p>

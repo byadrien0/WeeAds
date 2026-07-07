@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 
 const columns = [
   {
@@ -35,9 +35,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2 font-display text-lg font-bold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mint">
-                <Zap className="text-deep" size={17} />
-              </span>
+              <BrandLogo size={32} />
               WeeAds
             </div>
             <p className="text-muted mt-4 max-w-sm text-sm leading-relaxed">
@@ -75,7 +73,7 @@ export function SiteFooter() {
 
         <div className="mt-6 flex flex-col gap-2 border-t border-[rgba(242,250,246,0.14)] pt-6 text-xs text-[rgba(242,250,246,0.5)] sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} WeeAds. Tous droits réservés.</span>
-          <span>Fait pour les créateurs de communautés gaming.</span>
+          <span>Fait pour les créateurs de communautés.</span>
         </div>
       </div>
     </footer>

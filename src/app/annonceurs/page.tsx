@@ -16,7 +16,7 @@ export default function AnnonceursPage() {
               <Target size={13} /> Pour les annonceurs
             </span>
             <h1 className="page-heading-title mt-5 max-w-2xl">
-              Touche l'audience gaming la plus engagée
+              Touche l'audience la plus engagée
             </h1>
             <p className="mt-4 max-w-xl text-muted">
               Lance une campagne texte, bannière, vidéo ou offre récompensée en quelques minutes, ciblée par

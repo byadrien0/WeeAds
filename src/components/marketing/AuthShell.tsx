@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Zap, Check, ArrowLeft } from 'lucide-react'
+import { Check, ArrowLeft } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 
 /**
  * Écran d'authentification en deux colonnes : panneau de marque (vert profond,
@@ -24,9 +25,7 @@ export function AuthShell({
         <div className="blob blob-lilac blob-float-slow -bottom-20 right-10 h-52 w-52 opacity-25" />
 
         <Link href="/" className="relative flex items-center gap-2 font-display text-lg font-bold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-mint">
-            <Zap className="text-deep" size={18} />
-          </span>
+          <BrandLogo size={36} />
           WeeAds
         </Link>
 
@@ -57,9 +56,7 @@ export function AuthShell({
             <ArrowLeft size={15} /> Retour au site
           </Link>
           <Link href="/" className="flex items-center gap-2 font-display text-base font-bold lg:hidden">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-deep">
-              <Zap className="text-mint" size={15} />
-            </span>
+            <BrandLogo size={28} />
             WeeAds
           </Link>
         </div>

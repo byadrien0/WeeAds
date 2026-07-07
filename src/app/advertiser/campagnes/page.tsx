@@ -44,7 +44,7 @@ export default async function CampaignsPage() {
         <EmptyState
           icon={Megaphone}
           title="Aucune campagne"
-          description="Crée ta première campagne pour toucher l'audience gaming d'WeeAds."
+          description="Crée ta première campagne pour toucher l'audience d'WeeAds."
           actionHref="/advertiser/campagnes/nouvelle"
           actionLabel="Créer une campagne"
         />

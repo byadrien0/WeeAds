@@ -61,7 +61,7 @@ function InscriptionForm() {
       title={<>Ton audience vaut de l&apos;argent. Encaisse-la.</>}
       bullets={[
         'Monétise serveurs de jeu, sites, apps et Discord',
-        'Ou lance des campagnes ciblées vers les gamers',
+        'Ou lance des campagnes ciblées vers une audience engagée',
         'Sans frais d’intégration, retrait dès 10 €',
       ]}
     >

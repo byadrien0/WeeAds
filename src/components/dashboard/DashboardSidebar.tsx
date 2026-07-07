@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ShieldCheck, Zap } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { SpaceSwitcher } from '@/components/dashboard/SpaceSwitcher'
+import { BrandLogo } from '@/components/BrandLogo'
 import { publisherSections } from '@/lib/dashboard-nav'
 
 export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
@@ -12,9 +13,7 @@ export function DashboardSidebar({ isStaff }: { isStaff: boolean }) {
   return (
     <aside className="hidden border-r border-[var(--border)] bg-[var(--bg-elevated)] p-4 md:flex md:flex-col">
       <Link href="/" className="mb-5 flex items-center gap-2 px-2 font-display text-base font-extrabold">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
-          <Zap size={14} className="text-mint" />
-        </span>
+        <BrandLogo size={28} />
         WeeAds
       </Link>
 

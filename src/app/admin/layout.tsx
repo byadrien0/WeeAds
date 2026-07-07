@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { LayoutDashboard, Megaphone, Users, Gamepad2, Banknote, ScrollText, Flag, Zap, ShieldAlert } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Users, Gamepad2, Banknote, ScrollText, Flag, ShieldAlert } from 'lucide-react'
 import { requireStaff } from '@/lib/session'
+import { BrandLogo } from '@/components/BrandLogo'
 
 // Le back-office affiche des données de modération temps réel : jamais de
 // pré-rendu statique au build (sinon snapshots périmés + accès DB au build).
@@ -24,9 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="dashboard-shell">
       <aside className="hidden border-r border-[var(--border)] bg-[var(--bg-elevated)] p-4 md:flex md:flex-col">
         <Link href="/dashboard" className="mb-6 flex items-center gap-2 px-2 font-display text-base font-extrabold">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
-            <Zap size={14} className="text-mint" />
-          </span>
+          <BrandLogo size={28} />
           WeeAds Admin
         </Link>
         <nav className="flex-1 space-y-1">

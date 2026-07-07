@@ -41,7 +41,7 @@ export function brandedEmailHtml(title: string, bodyHtml: string, cta?: { label:
         ? `<a href="${cta.url}" style="display:inline-block;background:#0c110e;color:#ffffff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;margin:20px 0 8px">${cta.label}</a>`
         : ''
     }
-    <p style="color:#9aa39d;font-size:12px;margin-top:20px">WeeAds — la régie publicitaire des créateurs gaming · weeads.com</p>
+    <p style="color:#9aa39d;font-size:12px;margin-top:20px">WeeAds — la régie publicitaire des créateurs · weeads.com</p>
   </div>`
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   ArrowRight,
-  Gamepad2,
+  Sparkles,
   Globe2,
   MessageSquare,
   Smartphone,
@@ -61,7 +61,7 @@ const formats = [
   { icon: MessageSquare, title: 'Texte', desc: 'Messages sponsorisés dans le chat, un salon Discord ou une notification in-app.' },
   { icon: Globe2, title: 'Bannière', desc: 'Visuels statiques adaptés à ton site, ton app ou ton launcher de jeu.' },
   { icon: Zap, title: 'Vidéo', desc: 'Spots courts diffusés entre deux sessions ou en pré-roll.' },
-  { icon: TrendingUp, title: 'Offre récompensée', desc: 'Le joueur gagne une récompense en interagissant avec la campagne.' },
+  { icon: TrendingUp, title: 'Offre récompensée', desc: "L'utilisateur gagne une récompense en interagissant avec la campagne." },
 ]
 
 export default function HomePage() {
@@ -143,11 +143,11 @@ export default function HomePage() {
           <div className="relative overflow-hidden rounded-panel border border-[var(--border)] bg-lilac-soft p-9 sm:p-11">
             <div className="blob blob-lilac bottom-[-50px] right-[-50px] h-[180px] w-[180px] opacity-50" />
             <Megaphone size={26} className="text-[#4f46a5]" />
-            <h2 className="page-heading-title mt-5 text-3xl">Tu veux toucher les gamers ?</h2>
+            <h2 className="page-heading-title mt-5 text-3xl">Tu veux toucher une audience engagée ?</h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-              Ta campagne diffusée là où les pubs classiques n&apos;entrent pas : dans le chat d&apos;un serveur
-              Minecraft, un salon Discord actif, un launcher de jeu. Ciblage par plateforme, catégorie et
-              pays — budget maîtrisé au CPM.
+              Ta campagne diffusée là où les pubs classiques n&apos;entrent pas : sur un site communautaire, dans
+              un salon Discord actif, l&apos;écran d&apos;un launcher ou le chat d&apos;un serveur. Ciblage par
+              plateforme, catégorie et pays — budget maîtrisé au CPM.
             </p>
             <Link href="/annonceurs" className="btn btn-primary mt-8">
               Lancer une campagne <ArrowRight size={15} />
@@ -262,7 +262,7 @@ export default function HomePage() {
           {[
             { icon: ShieldCheck, title: 'Sécurité by design', desc: 'Clés API hashées, secrets chiffrés AES-256, modération humaine de chaque campagne avant diffusion.' },
             { icon: Users, title: "Programme d'affiliation", desc: "Invite d'autres créateurs et annonceurs, touche une commission sur leur activité — sans rien leur retirer." },
-            { icon: Gamepad2, title: 'Pensé gaming d’abord', desc: 'Formats natifs non intrusifs, adaptés aux codes de chaque plateforme. Pas de pop-up moche.' },
+            { icon: Sparkles, title: 'Formats natifs, non intrusifs', desc: 'Des emplacements qui adoptent les codes de chaque plateforme — site, app, serveur ou communauté. Pas de pop-up moche.' },
           ].map((f) => (
             <div key={f.title} className="card p-6">
               <div className="flex h-10 w-10 items-center justify-center rounded-control bg-mint-soft">

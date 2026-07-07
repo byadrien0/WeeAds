@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Zap } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 
 const links = [
   { href: '/editeurs', label: 'Éditeurs' },
@@ -14,9 +14,7 @@ export function SiteNav() {
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
       <div className="shell flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-deep">
-            <Zap className="text-mint" size={17} />
-          </span>
+          <BrandLogo size={32} />
           WeeAds
         </Link>
 

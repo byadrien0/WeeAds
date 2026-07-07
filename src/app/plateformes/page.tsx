@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import * as Icons from 'lucide-react'
 import { ArrowRight, Plug, Zap, Clock } from 'lucide-react'
 import { SiteNav } from '@/components/marketing/SiteNav'
 import { SiteFooter } from '@/components/marketing/SiteFooter'
+import { PlatformIcon } from '@/components/PlatformIcon'
 import { INTEGRATIONS, INTEGRATION_CATEGORIES, INSTALL_LABELS, type Integration } from '@/lib/integrations-catalog'
 
 export const metadata = {
@@ -17,19 +17,12 @@ const STATUS_BADGE: Record<Integration['status'], { label: string; cls: string }
   soon: { label: 'Bientôt', cls: 'badge' },
 }
 
-function IconFor({ name, className }: { name: string; className?: string }) {
-  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[name] ?? Plug
-  return <Cmp size={20} className={className} />
-}
-
 function Card({ integration }: { integration: Integration }) {
   const s = STATUS_BADGE[integration.status]
   return (
     <Link href={`/plateformes/${integration.slug}`} className="card card-hover flex flex-col p-6">
       <div className="flex items-start justify-between">
-        <div className="flex h-11 w-11 items-center justify-center rounded-control bg-mint-soft">
-          <IconFor name={integration.icon} className="text-deep" />
-        </div>
+        <PlatformIcon slug={integration.slug} lucide={integration.icon} tile={44} glyph={22} />
         <span className={s.cls}>{s.label}</span>
       </div>
       <div className="section-title mt-4">{integration.name}</div>

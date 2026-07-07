@@ -20,9 +20,9 @@ export const PLATFORM_DESCRIPTIONS: Record<PlacementType, string> = {
 
 export const PLATFORM_CATEGORIES: Record<PlacementType, string[]> = {
   GAME_SERVER: ['Minecraft', 'FiveM / GTA RP', 'Rust', 'ARK', 'Roblox', 'CS2', 'Garry\'s Mod', 'TeamSpeak', 'Autre jeu'],
-  WEBSITE: ['Blog gaming', 'Wiki', 'Forum', 'Site communautaire', 'Actualités', 'Autre site'],
+  WEBSITE: ['Blog', 'Wiki', 'Forum', 'Site communautaire', 'Actualités', 'Autre site'],
   APP: ['Application mobile', 'Application desktop', 'Extension navigateur'],
-  DISCORD: ['Communauté gaming', 'Serveur de jeu officiel', 'Communauté générale'],
+  DISCORD: ['Communauté', 'Serveur de jeu officiel', 'Communauté générale'],
   LAUNCHER: ['LaunchAura', 'Launcher Minecraft', 'Launcher personnalisé'],
   OTHER: ['Autre'],
 }

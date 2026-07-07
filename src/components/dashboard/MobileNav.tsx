@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Zap } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 
 export interface NavSection {
   label: string
@@ -45,9 +46,7 @@ export function MobileNav({ sections, isStaff }: { sections: NavSection[]; isSta
           <aside className="absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg-elevated)] p-4">
             <div className="mb-5 flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2 font-display text-base font-extrabold" onClick={() => setOpen(false)}>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-deep">
-                  <Zap size={14} className="text-mint" />
-                </span>
+                <BrandLogo size={28} />
                 WeeAds
               </Link>
               <button onClick={() => setOpen(false)} className="btn btn-ghost px-2" aria-label="Fermer">
