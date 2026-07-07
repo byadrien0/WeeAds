@@ -44,10 +44,11 @@ jobs:
         run: |
           git config user.name "weeads-ci"
           git config user.email "ci@weeads.com"
-          if ! git diff --quiet -- public/integrations/weeads-minecraft.jar; then
-            git add public/integrations/weeads-minecraft.jar
+          git add public/integrations/weeads-minecraft.jar
+          # --cached détecte aussi les nouveaux fichiers (contrairement à git diff simple).
+          if git diff --cached --quiet; then
+            echo "JAR inchangé, rien à committer."
+          else
             git commit -m "ci: publie WeeAds.jar compilé [skip ci]"
             git push
-          else
-            echo "JAR inchangé, rien à committer."
           fi
