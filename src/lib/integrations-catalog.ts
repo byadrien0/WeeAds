@@ -271,8 +271,8 @@ export const INTEGRATIONS: Integration[] = [
     formats: ['Message chat', 'Panneau in-game', 'Offre récompensée'],
     intro:
       `Le plugin ${BRAND_NAME} pour Minecraft poste des messages sponsorisés cliquables dans le chat à intervalle réglable. Tu télécharges un fichier prêt à l'emploi (aucune compilation) : tu le déposes, tu colles ta clé, c'est fini. Compatible Spigot, Paper et Purpur 1.13+.`,
-    downloadUrl: '/integrations/weeads-minecraft.jar',
-    downloadLabel: 'Télécharger WeeAds.jar (compilé, prêt à déposer)',
+    downloadUrl: '/integrations/weeads-minecraft.zip',
+    downloadLabel: 'Télécharger le plugin WeeAds',
     steps: [
       { title: 'Crée ton placement Serveur de jeu', detail: 'Catégorie « Minecraft ». Récupère ta clé.' },
       {
