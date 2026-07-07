@@ -15,7 +15,7 @@ const {
   TS_USERNAME = 'serveradmin',
   TS_PASSWORD,
   WEEADS_API_KEY,
-  WEEADS_API_URL = 'https://adnow-production.up.railway.app/api/v1',
+  WEEADS_API_URL = 'https://weeads.up.railway.app/api/v1',
   POST_FREQUENCY_SECONDS = '3600',
 } = process.env
 

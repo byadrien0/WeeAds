@@ -1,6 +1,6 @@
 --!strict
 -- WeeAds pour Roblox — ModuleScript serveur (HttpService).
--- Docs : https://adnow-production.up.railway.app/plateformes/roblox
+-- Docs : https://weeads.up.railway.app/plateformes/roblox
 --
 -- Installation :
 --   1. Active "Allow HTTP Requests" dans Game Settings > Security.
@@ -16,7 +16,7 @@ local Players = game:GetService("Players")
 local WeeAds = {}
 WeeAds.__index = WeeAds
 
-local API_URL = "https://adnow-production.up.railway.app/api/v1"
+local API_URL = "https://weeads.up.railway.app/api/v1"
 local apiKey: string? = nil
 local campaigns: { any } = {}
 local rotation = 0

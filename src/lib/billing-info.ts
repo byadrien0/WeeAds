@@ -9,5 +9,5 @@ export const BILLING = {
   siren: process.env.BILLING_SIREN || '',
   vatNote: process.env.BILLING_VAT_NOTE || 'TVA non applicable, art. 293 B du CGI',
   email: process.env.BILLING_EMAIL || 'support@weeads.com',
-  site: 'https://adnow-production.up.railway.app',
+  site: 'https://weeads.up.railway.app',
 }

@@ -6,7 +6,7 @@ export const BRAND_NAME = 'WeeAds'
 export const BRAND_COMPANY = 'WeeStudio'
 
 /** URL publique de base (surchargée par l'env en prod). */
-export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow-production.up.railway.app'
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.up.railway.app'
 
 /** Préfixe des clés API générées désormais. */
 export const API_KEY_PREFIX = 'wa_live_'

@@ -12,7 +12,7 @@ import { runCron } from '@/lib/cron'
 export async function POST(req: NextRequest) {
   return runCron('weekly-digest', req, async () => {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow-production.up.railway.app'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.up.railway.app'
 
   // Gains par wallet sur 7 jours (hors quarantaine non libérée).
   const earnings = await prisma.ledgerEntry.groupBy({

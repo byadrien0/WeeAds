@@ -1,7 +1,7 @@
 # Resource WeeAds pour FiveM
 
 Messages sponsorisés dans le chat de ton serveur FiveM/GTA RP, rémunérés à
-l'impression via [WeeAds](https://adnow-production.up.railway.app). 100 % server-side, aucune
+l'impression via [WeeAds](https://weeads.up.railway.app). 100 % server-side, aucune
 dépendance.
 
 ## Installation

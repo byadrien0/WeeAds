@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Déclenche TOUTES les routes cron d'WeeAds (stats, boost, commissions, fraude).
-// Usage : CRON_SECRET=xxx BASE_URL=https://adnow-production.up.railway.app node scripts/run-crons.js
+// Usage : CRON_SECRET=xxx BASE_URL=https://weeads.up.railway.app node scripts/run-crons.js
 // Optionnel : node scripts/run-crons.js stats fraud   (sous-ensemble)
 
 const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001'

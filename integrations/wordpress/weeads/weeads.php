@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: WeeAds
- * Plugin URI:  https://adnow-production.up.railway.app/plateformes/wordpress
+ * Plugin URI:  https://weeads.up.railway.app/plateformes/wordpress
  * Description: Emplacements publicitaires WeeAds (native/bannière) via shortcode [weeads] ou widget — rémunération à l'impression.
  * Version:     1.0.0
  * Author:      WeeAds
- * Author URI:  https://adnow-production.up.railway.app
+ * Author URI:  https://weeads.up.railway.app
  * License:     GPL-2.0-or-later
  * Text Domain: weeads
  */
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 }
 
 const WEEADS_OPTION_KEY = 'weeads_api_key';
-const WEEADS_SDK_URL    = 'https://adnow-production.up.railway.app/sdk/weeads.js';
+const WEEADS_SDK_URL    = 'https://weeads.up.railway.app/sdk/weeads.js';
 
 /* -------------------------------------------------------------------------
  * Réglages (Réglages → WeeAds)
@@ -42,7 +42,7 @@ function weeads_settings_page(): void
         <h1>WeeAds</h1>
         <p>
             Colle la clé API de ton placement <strong>Site web</strong> créé sur
-            <a href="https://adnow-production.up.railway.app" target="_blank" rel="noopener">weeads.com</a>,
+            <a href="https://weeads.up.railway.app" target="_blank" rel="noopener">weeads.com</a>,
             puis insère des emplacements avec le shortcode <code>[weeads]</code> ou
             <code>[weeads format="banner"]</code>.
         </p>

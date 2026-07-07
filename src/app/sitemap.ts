@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { INTEGRATIONS } from '@/lib/integrations-catalog'
 
-const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow-production.up.railway.app').replace(/\/+$/, '')
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.up.railway.app').replace(/\/+$/, '')
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()

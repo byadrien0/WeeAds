@@ -5,7 +5,7 @@ campagnes WeeAds dans ton jeu et être rémunéré à l'impression.
 
 ## Installation
 
-1. Crée un placement **Application** sur [weeads.com](https://adnow-production.up.railway.app) → clé `wa_live_…`.
+1. Crée un placement **Application** sur [weeads.com](https://weeads.up.railway.app) → clé `wa_live_…`.
 2. Copie `WeeAdsClient.cs` dans `Assets/WeeAds/`.
 3. Ajoute le composant `WeeAdsClient` à un GameObject persistant, colle ta clé.
 4. Dans ton code :

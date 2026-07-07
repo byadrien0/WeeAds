@@ -5,7 +5,7 @@ shortcode, widget, zéro code.
 
 ## Installation
 
-1. Crée un placement **Site web** sur [weeads.com](https://adnow-production.up.railway.app) → clé `wa_live_…`.
+1. Crée un placement **Site web** sur [weeads.com](https://weeads.up.railway.app) → clé `wa_live_…`.
 2. Zippe le dossier `weeads/` et installe-le via *Extensions → Ajouter → Téléverser*
    (ou copie `weeads/` dans `wp-content/plugins/`), puis active l'extension.
 3. *Réglages → WeeAds* : colle ta clé API.

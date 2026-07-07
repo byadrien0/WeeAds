@@ -43,7 +43,7 @@ const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'WeeAds',
-  url: process.env.NEXT_PUBLIC_BASE_URL || 'https://adnow-production.up.railway.app',
+  url: process.env.NEXT_PUBLIC_BASE_URL || 'https://weeads.up.railway.app',
   description:
     'Régie publicitaire pour serveurs de jeux, sites, applications et communautés Discord.',
   sameAs: [] as string[],

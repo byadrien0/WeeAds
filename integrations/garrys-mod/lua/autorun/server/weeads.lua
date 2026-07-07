@@ -1,10 +1,10 @@
 -- WeeAds pour Garry's Mod — messages sponsorisés dans le chat, rémunérés à
--- l'impression. Docs : https://adnow-production.up.railway.app/plateformes/garrys-mod
+-- l'impression. Docs : https://weeads.up.railway.app/plateformes/garrys-mod
 --
 -- Installation : place ce dossier dans garrysmod/addons/weeads/ puis renseigne
 -- ta clé ci-dessous (placement "Serveur de jeu"). Server-side uniquement.
 
-local API_URL = "https://adnow-production.up.railway.app/api/v1"
+local API_URL = "https://weeads.up.railway.app/api/v1"
 local API_KEY = "wa_live_REMPLACE_MOI"
 local CHAT_FREQUENCY = 600 -- secondes
 local POLL = 60
