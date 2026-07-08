@@ -183,6 +183,11 @@ model User {
   kycNote      String?
   kycUpdatedAt DateTime?
 
+  // Compte Stripe Connect (Express) de l'éditeur : les retraits partent en
+  // virement automatique vers ce compte. Rempli après l'onboarding Stripe.
+  stripeConnectId    String?  @unique
+  stripeConnectReady Boolean  @default(false)
+
   referralCode String  @unique
   referredById String?
   referredBy   User?   @relation("Referrals", fields: [referredById], references: [id])

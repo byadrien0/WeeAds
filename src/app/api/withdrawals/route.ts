@@ -6,6 +6,10 @@ import { createWithdrawalSchema } from '@/lib/validation'
 import { encryptSecret } from '@/lib/crypto'
 import { writeAuditLog } from '@/lib/audit'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { isConnectPayoutReady, transferToConnect } from '@/lib/stripe'
+import { notifyUser } from '@/lib/notifications'
+import { formatCents } from '@/lib/money'
+import { logger } from '@/lib/logger'
 
 const MIN_WITHDRAWAL_CENTS = 1000
 
@@ -90,36 +94,91 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Solde insuffisant.' }, { status: 400 })
   }
 
-  const destinationEnc = encryptSecret(parsed.data.destination)
-  const destinationHint = parsed.data.destination.slice(-4)
+  const amount = parsed.data.amountCents
+  const method = parsed.data.method
+  const isStripe = method === 'STRIPE_CONNECT'
 
-  const [withdrawal] = await prisma.$transaction([
-    prisma.withdrawal.create({
+  // Destination : compte Stripe Connect (auto) ou destination manuelle (héritage).
+  let destinationValue: string
+  if (isStripe) {
+    if (!user.stripeConnectId) {
+      return NextResponse.json(
+        { error: 'Connecte ton compte Stripe pour être payé (Portefeuille → Connecter Stripe).', code: 'CONNECT_REQUIRED' },
+        { status: 400 }
+      )
+    }
+    // Re-vérifie en direct que le compte peut recevoir des virements.
+    let ready = false
+    try {
+      ready = await isConnectPayoutReady(user.stripeConnectId)
+    } catch {
+      ready = false
+    }
+    if (!ready) {
+      await prisma.user.update({ where: { id: user.id }, data: { stripeConnectReady: false } })
+      return NextResponse.json(
+        { error: 'Termine la configuration de ton compte Stripe avant de retirer.', code: 'CONNECT_INCOMPLETE' },
+        { status: 400 }
+      )
+    }
+    destinationValue = user.stripeConnectId
+  } else {
+    if (!parsed.data.destination || parsed.data.destination.length < 3) {
+      return NextResponse.json({ error: 'Destination requise pour cette méthode.' }, { status: 400 })
+    }
+    destinationValue = parsed.data.destination
+  }
+
+  // Réservation atomique des fonds (solde → en attente) + création du retrait.
+  const withdrawal = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.wallet.updateMany({
+      where: { id: wallet.id, balanceCents: { gte: amount } },
+      data: { balanceCents: { decrement: amount }, pendingCents: { increment: amount } },
+    })
+    if (claimed.count === 0) throw new Error('BALANCE_RACE')
+    const w = await tx.withdrawal.create({
       data: {
         userId: session.user.id,
-        amountCents: parsed.data.amountCents,
-        method: parsed.data.method,
-        destinationEnc,
-        destinationHint,
+        amountCents: amount,
+        method,
+        destinationEnc: encryptSecret(destinationValue),
+        destinationHint: destinationValue.slice(-4),
       },
-    }),
-    prisma.wallet.update({
-      where: { userId: session.user.id },
-      data: { balanceCents: { decrement: parsed.data.amountCents }, pendingCents: { increment: parsed.data.amountCents } },
-    }),
-  ])
-
-  await prisma.ledgerEntry.create({
-    data: {
-      walletId: wallet.id,
-      type: 'WITHDRAWAL',
-      amountCents: -parsed.data.amountCents,
-      reason: 'Demande de retrait en attente de traitement',
-      withdrawalId: withdrawal.id,
-    },
+    })
+    await tx.ledgerEntry.create({
+      data: {
+        walletId: wallet.id,
+        type: 'WITHDRAWAL',
+        amountCents: -amount,
+        reason: 'Demande de retrait en attente de traitement',
+        withdrawalId: w.id,
+      },
+    })
+    return w
   })
 
   await writeAuditLog({ actorId: session.user.id, action: 'withdrawal.requested', targetType: 'Withdrawal', targetId: withdrawal.id })
 
-  return NextResponse.json({ withdrawal: { ...withdrawal, destinationEnc: undefined } })
+  // Stripe Connect : virement automatique immédiat vers l'éditeur.
+  let autoPaid = false
+  if (isStripe) {
+    try {
+      await transferToConnect(user.stripeConnectId!, amount, withdrawal.id)
+      await prisma.$transaction([
+        prisma.withdrawal.updateMany({
+          where: { id: withdrawal.id, status: 'PENDING' },
+          data: { status: 'PAID', processedAt: new Date() },
+        }),
+        prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { decrement: amount } } }),
+      ])
+      autoPaid = true
+      await notifyUser(user.id, `Ton retrait de ${formatCents(amount)} a été envoyé sur ton compte Stripe.`, 'SUCCESS')
+    } catch (err) {
+      // Échec du virement : le retrait reste PENDING (les fonds restent en
+      // quarantaine), le staff peut réessayer. On n'annule pas la demande.
+      logger.error('stripe.transfer_failed', err, { userId: user.id, withdrawalId: withdrawal.id })
+    }
+  }
+
+  return NextResponse.json({ withdrawal: { ...withdrawal, destinationEnc: undefined, status: autoPaid ? 'PAID' : withdrawal.status } })
 }

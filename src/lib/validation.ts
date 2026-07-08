@@ -88,8 +88,10 @@ export const withdrawalMethodEnum = z.enum(['STRIPE_CONNECT', 'PAYPAL', 'BANK_TR
 
 export const createWithdrawalSchema = z.object({
   amountCents: z.number().int().min(1000, 'Retrait minimum : 10 €'),
-  method: withdrawalMethodEnum,
-  destination: z.string().trim().min(3).max(200),
+  // Par défaut Stripe Connect (virement automatique). Les autres méthodes
+  // requièrent une destination manuelle (héritage / cas particuliers).
+  method: withdrawalMethodEnum.default('STRIPE_CONNECT'),
+  destination: z.string().trim().max(200).optional(),
 })
 
 export const apiPingSchema = z.object({
