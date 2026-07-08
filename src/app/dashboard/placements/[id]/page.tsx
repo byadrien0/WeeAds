@@ -97,7 +97,13 @@ export default async function PlacementDetailPage({ params }: { params: { id: st
         minBidCents={placement.autoFillMinBidCents}
       />
 
-      <PlacementSettings placementId={placement.id} name={placement.name} webhookUrl={placement.webhookUrl} />
+      <PlacementSettings
+        placementId={placement.id}
+        name={placement.name}
+        webhookUrl={placement.webhookUrl}
+        type={placement.type}
+        allowedOrigins={placement.allowedOrigins}
+      />
 
       <div className="card p-6">
         <span className="section-title">Clé API</span>

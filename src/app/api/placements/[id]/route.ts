@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { writeAuditLog } from '@/lib/audit'
+import { assertPublicHttpUrl } from '@/lib/net-guard'
+import { hostOf } from '@/lib/security'
 
 async function getOwnedPlacement(id: string, userId: string) {
   const placement = await prisma.placement.findUnique({ where: { id } })
@@ -55,6 +57,28 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         ? Math.max(0, Math.min(1_000_000, Math.round(body.autoFillMinBidCents)))
         : undefined
 
+  // Anti-SSRF : un webhook non vide ne doit pas viser le réseau interne.
+  if (webhookUrl) {
+    try {
+      await assertPublicHttpUrl(webhookUrl)
+    } catch {
+      return NextResponse.json(
+        { error: 'URL de webhook invalide : elle doit être une adresse http(s) publique.' },
+        { status: 400 }
+      )
+    }
+  }
+
+  // Domaines autorisés (placements Site web) : liste de hosts nettoyés, max 20.
+  let allowedOrigins: string[] | undefined
+  if (Array.isArray(body.allowedOrigins)) {
+    const cleaned = (body.allowedOrigins as unknown[])
+      .filter((o): o is string => typeof o === 'string')
+      .map((o) => hostOf(o.trim()) || o.trim().toLowerCase())
+      .filter((h) => h.length > 0 && h.length <= 100)
+    allowedOrigins = Array.from(new Set<string>(cleaned)).slice(0, 20)
+  }
+
   const updated = await prisma.placement.update({
     where: { id: placement.id },
     data: {
@@ -62,6 +86,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       ...(webhookUrl !== undefined ? { webhookUrl: webhookUrl || null } : {}),
       ...(autoFillEnabled !== undefined ? { autoFillEnabled } : {}),
       ...(autoFillMinBidCents !== undefined ? { autoFillMinBidCents } : {}),
+      ...(allowedOrigins !== undefined ? { allowedOrigins } : {}),
     },
   })
 

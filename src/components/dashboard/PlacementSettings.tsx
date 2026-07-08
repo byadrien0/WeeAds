@@ -4,32 +4,50 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Settings, Trash2 } from 'lucide-react'
 
-/** Réglages d'un placement : nom, webhook, suppression (zone de danger typée). */
+/** Réglages d'un placement : nom, webhook, domaines autorisés, suppression. */
 export function PlacementSettings({
   placementId,
   name,
   webhookUrl,
+  type,
+  allowedOrigins,
 }: {
   placementId: string
   name: string
   webhookUrl: string | null
+  type?: string
+  allowedOrigins?: string[]
 }) {
   const router = useRouter()
-  const [form, setForm] = useState({ name, webhookUrl: webhookUrl ?? '' })
+  const [form, setForm] = useState({
+    name,
+    webhookUrl: webhookUrl ?? '',
+    allowedOrigins: (allowedOrigins ?? []).join('\n'),
+  })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [confirmName, setConfirmName] = useState('')
   const [dangerOpen, setDangerOpen] = useState(false)
 
+  const isWebsite = type === 'WEBSITE'
+
   async function save() {
     setBusy(true)
     setError(null)
     setMsg(null)
+    const origins = form.allowedOrigins
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
     const res = await fetch(`/api/placements/${placementId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: form.name, webhookUrl: form.webhookUrl }),
+      body: JSON.stringify({
+        name: form.name,
+        webhookUrl: form.webhookUrl,
+        ...(isWebsite ? { allowedOrigins: origins } : {}),
+      }),
     })
     const d = await res.json().catch(() => ({}))
     setBusy(false)
@@ -65,6 +83,21 @@ export function PlacementSettings({
           <label className="label">Webhook (optionnel) — notifié des nouvelles campagnes, signé HMAC</label>
           <input className="input" value={form.webhookUrl} onChange={(e) => setForm({ ...form, webhookUrl: e.target.value })} placeholder="https://…" maxLength={300} />
         </div>
+        {isWebsite && (
+          <div>
+            <label className="label">Domaines autorisés (sécurité) — un par ligne</label>
+            <textarea
+              className="input min-h-[76px] font-mono text-xs"
+              value={form.allowedOrigins}
+              onChange={(e) => setForm({ ...form, allowedOrigins: e.target.value })}
+              placeholder={'exemple.com\nblog.exemple.com'}
+            />
+            <p className="mt-1 text-xs text-subtle">
+              Si renseigné, ta clé publique n&apos;est acceptée que depuis ces domaines (sous-domaines inclus) —
+              empêche l&apos;utilisation de ta clé sur un autre site. Vide = accepté partout.
+            </p>
+          </div>
+        )}
         <div className="flex items-center gap-3">
           <button className="btn btn-primary" onClick={save} disabled={busy}>
             {busy ? 'Enregistrement…' : 'Enregistrer'}

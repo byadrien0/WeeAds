@@ -6,6 +6,7 @@ import { createPlacementSchema } from '@/lib/validation'
 import { generateApiKey } from '@/lib/crypto'
 import { writeAuditLog } from '@/lib/audit'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { assertPublicHttpUrl } from '@/lib/net-guard'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -33,6 +34,18 @@ export async function POST(req: NextRequest) {
   const parsed = createPlacementSchema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Données invalides' }, { status: 400 })
+  }
+
+  // Anti-SSRF : un webhook fourni ne doit pas viser le réseau interne.
+  if (parsed.data.webhookUrl) {
+    try {
+      await assertPublicHttpUrl(parsed.data.webhookUrl)
+    } catch {
+      return NextResponse.json(
+        { error: 'URL de webhook invalide : elle doit être une adresse http(s) publique.' },
+        { status: 400 }
+      )
+    }
   }
 
   const { fullKey, prefix, hash } = generateApiKey()

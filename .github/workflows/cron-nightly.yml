@@ -1,0 +1,29 @@
+name: Cron — nuit
+
+# Jobs quotidiens critiques. SANS ce planning, les gains en quarantaine ne sont
+# JAMAIS libérés, le boost n'est jamais recalculé, les commissions ne sont jamais
+# versées et la table RateLimit grossit sans fin. Nécessite le secret CRON_SECRET.
+on:
+  schedule:
+    - cron: '30 3 * * *' # tous les jours à 03:30 UTC
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Anti-fraude (libère quarantaines + scan CTR + purge RateLimit)
+        run: |
+          curl -fsS --retry 3 --max-time 120 -X POST \
+            "https://weeads.up.railway.app/api/cron/fraud" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"
+      - name: Recalcul des boosts
+        run: |
+          curl -fsS --retry 3 --max-time 120 -X POST \
+            "https://weeads.up.railway.app/api/cron/boost" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"
+      - name: Commissions d'affiliation
+        run: |
+          curl -fsS --retry 3 --max-time 120 -X POST \
+            "https://weeads.up.railway.app/api/cron/commissions" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"

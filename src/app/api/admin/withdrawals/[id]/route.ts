@@ -26,53 +26,75 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const wallet = await prisma.wallet.findUnique({ where: { userId: withdrawal.userId } })
   if (!wallet) return NextResponse.json({ error: 'Portefeuille introuvable' }, { status: 404 })
 
-  if (action === 'approve' && withdrawal.status === 'PENDING') {
-    const updated = await prisma.withdrawal.update({ where: { id: withdrawal.id }, data: { status: 'APPROVED' } })
+  // Transitions atomiques et conditionnelles : deux clics concurrents (ou une
+  // double-soumission) ne peuvent pas payer/rembourser deux fois — seule la
+  // première transition qui « réclame » le statut courant réussit.
+  const AMOUNT = withdrawal.amountCents
+
+  if (action === 'approve') {
+    const res = await prisma.withdrawal.updateMany({
+      where: { id: withdrawal.id, status: 'PENDING' },
+      data: { status: 'APPROVED' },
+    })
+    if (res.count === 0) return NextResponse.json({ error: 'Ce retrait a déjà été traité.' }, { status: 409 })
     await writeAuditLog({ actorId: staff.id, action: 'withdrawal.approved', targetType: 'Withdrawal', targetId: withdrawal.id })
-    return NextResponse.json({ withdrawal: { ...updated, destinationEnc: undefined } })
+    return NextResponse.json({ ok: true, status: 'APPROVED' })
   }
 
   if (action === 'mark_paid') {
-    const updated = await prisma.withdrawal.update({
-      where: { id: withdrawal.id },
-      data: { status: 'PAID', processedAt: new Date() },
+    const done = await prisma.$transaction(async (tx) => {
+      const res = await tx.withdrawal.updateMany({
+        where: { id: withdrawal.id, status: { in: ['PENDING', 'APPROVED'] } },
+        data: { status: 'PAID', processedAt: new Date() },
+      })
+      if (res.count === 0) return false
+      await tx.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { decrement: AMOUNT } } })
+      return true
     })
-    await prisma.wallet.update({ where: { id: wallet.id }, data: { pendingCents: { decrement: withdrawal.amountCents } } })
-    await notifyUser(withdrawal.userId, `Ton retrait de ${(withdrawal.amountCents / 100).toFixed(2)} € a été payé.`, 'SUCCESS')
+    if (!done) return NextResponse.json({ error: 'Ce retrait a déjà été traité.' }, { status: 409 })
+    await notifyUser(withdrawal.userId, `Ton retrait de ${formatCents(AMOUNT)} a été payé.`, 'SUCCESS')
     await emailUser(
       withdrawal.userId,
       'Ton retrait WeeAds a été payé 🎉',
       'Retrait payé',
-      `<p>Ton retrait de <strong>${formatCents(withdrawal.amountCents)}</strong> vient d'être envoyé vers ta destination ${withdrawal.method} (…${withdrawal.destinationHint ?? ''}).</p><p>Selon le moyen de paiement, la réception peut prendre 1 à 3 jours ouvrés.</p>`
+      `<p>Ton retrait de <strong>${formatCents(AMOUNT)}</strong> vient d'être envoyé vers ta destination ${withdrawal.method} (…${withdrawal.destinationHint ?? ''}).</p><p>Selon le moyen de paiement, la réception peut prendre 1 à 3 jours ouvrés.</p>`
     )
     await writeAuditLog({ actorId: staff.id, action: 'withdrawal.paid', targetType: 'Withdrawal', targetId: withdrawal.id })
-    return NextResponse.json({ withdrawal: { ...updated, destinationEnc: undefined } })
+    return NextResponse.json({ ok: true, status: 'PAID' })
   }
 
   if (action === 'reject') {
-    const updated = await prisma.withdrawal.update({ where: { id: withdrawal.id }, data: { status: 'REJECTED' } })
-    await prisma.wallet.update({
-      where: { id: wallet.id },
-      data: { balanceCents: { increment: withdrawal.amountCents }, pendingCents: { decrement: withdrawal.amountCents } },
+    const done = await prisma.$transaction(async (tx) => {
+      const res = await tx.withdrawal.updateMany({
+        where: { id: withdrawal.id, status: { in: ['PENDING', 'APPROVED'] } },
+        data: { status: 'REJECTED' },
+      })
+      if (res.count === 0) return false
+      await tx.wallet.update({
+        where: { id: wallet.id },
+        data: { balanceCents: { increment: AMOUNT }, pendingCents: { decrement: AMOUNT } },
+      })
+      await tx.ledgerEntry.create({
+        data: {
+          walletId: wallet.id,
+          type: 'ADJUSTMENT',
+          amountCents: AMOUNT,
+          reason: 'Retrait refusé — remboursement du solde',
+          withdrawalId: withdrawal.id,
+        },
+      })
+      return true
     })
-    await prisma.ledgerEntry.create({
-      data: {
-        walletId: wallet.id,
-        type: 'ADJUSTMENT',
-        amountCents: withdrawal.amountCents,
-        reason: 'Retrait refusé — remboursement du solde',
-        withdrawalId: withdrawal.id,
-      },
-    })
+    if (!done) return NextResponse.json({ error: 'Ce retrait a déjà été traité.' }, { status: 409 })
     await notifyUser(withdrawal.userId, 'Ta demande de retrait a été refusée, le solde a été recrédité.', 'WARNING')
     await emailUser(
       withdrawal.userId,
       'Ta demande de retrait WeeAds a été refusée',
       'Retrait refusé',
-      `<p>Ta demande de retrait de <strong>${formatCents(withdrawal.amountCents)}</strong> a été refusée et le montant a été recrédité sur ton solde.</p><p>Vérifie ta destination de paiement puis refais une demande, ou contacte le support si besoin.</p>`
+      `<p>Ta demande de retrait de <strong>${formatCents(AMOUNT)}</strong> a été refusée et le montant a été recrédité sur ton solde.</p><p>Vérifie ta destination de paiement puis refais une demande, ou contacte le support si besoin.</p>`
     )
     await writeAuditLog({ actorId: staff.id, action: 'withdrawal.rejected', targetType: 'Withdrawal', targetId: withdrawal.id })
-    return NextResponse.json({ withdrawal: { ...updated, destinationEnc: undefined } })
+    return NextResponse.json({ ok: true, status: 'REJECTED' })
   }
 
   return NextResponse.json({ error: 'Action invalide' }, { status: 400 })
