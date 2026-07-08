@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import crypto from 'crypto'
+import QRCode from 'qrcode'
 import { generateTotpSecret, verifyTotp, totpAuthUrl } from '@/lib/totp'
 import { encryptSecret, decryptSecret, sha256Hex } from '@/lib/crypto'
 
@@ -44,10 +45,10 @@ export async function POST(req: NextRequest) {
       where: { id: user.id },
       data: { totpSecretEnc: encryptSecret(secret), totpEnabled: false },
     })
-    return NextResponse.json({
-      secret,
-      otpauthUrl: totpAuthUrl(secret, user.email || user.name || 'compte'),
-    })
+    const otpauthUrl = totpAuthUrl(secret, user.email || user.name || 'compte')
+    // QR code à scanner directement depuis l'app d'authentification (data URL PNG).
+    const qrDataUrl = await QRCode.toDataURL(otpauthUrl, { margin: 1, width: 220 })
+    return NextResponse.json({ secret, otpauthUrl, qrDataUrl })
   }
 
   if (action === 'enable') {

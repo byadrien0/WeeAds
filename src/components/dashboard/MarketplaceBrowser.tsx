@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { JoinCampaignCard } from '@/components/dashboard/JoinCampaignCard'
 import { PLATFORM_LABELS, CAMPAIGN_TYPE_LABELS } from '@/lib/platforms'
+import { formatCents } from '@/lib/money'
 
 export interface MarketCampaign {
   id: string
@@ -51,9 +52,14 @@ export function MarketplaceBrowser({
     return list
   }, [campaigns, q, platform, format, onlyCompatible, sort, placementTypes])
 
+  const bestEarning = useMemo(
+    () => filtered.reduce((m, c) => Math.max(m, c.estimatedEarningCents), 0),
+    [filtered]
+  )
+
   return (
     <div className="space-y-5">
-      <div className="card flex flex-wrap items-end gap-3 p-4">
+      <div className="card sticky top-4 z-10 flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-[180px] flex-1">
           <label className="label">Rechercher</label>
           <div className="relative">
@@ -90,6 +96,16 @@ export function MarketplaceBrowser({
           <input type="checkbox" checked={onlyCompatible} onChange={(e) => setOnlyCompatible(e.target.checked)} />
           Compatibles avec mes placements
         </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
+        <span className="text-muted">
+          <strong className="text-[var(--text)]">{filtered.length}</strong> campagne{filtered.length > 1 ? 's' : ''} disponible
+          {filtered.length > 1 ? 's' : ''}
+        </span>
+        {bestEarning > 0 && (
+          <span className="badge badge-success">Jusqu&apos;à {formatCents(bestEarning)} / diffusion</span>
+        )}
       </div>
 
       {filtered.length === 0 ? (

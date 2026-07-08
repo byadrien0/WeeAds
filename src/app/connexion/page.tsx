@@ -1,9 +1,9 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { signIn } from 'next-auth/react'
+import { signIn, useSession } from 'next-auth/react'
 import { AuthShell } from '@/components/marketing/AuthShell'
 import { OAuthButtons } from '@/components/OAuthButtons'
 
@@ -26,6 +26,12 @@ function ConnexionForm() {
   const [loading, setLoading] = useState(false)
   const [totp, setTotp] = useState('')
   const [totpRequired, setTotpRequired] = useState(false)
+
+  // Déjà connecté : pas de raison de voir la page de connexion.
+  const { status } = useSession()
+  useEffect(() => {
+    if (status === 'authenticated') router.replace('/dashboard')
+  }, [status, router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

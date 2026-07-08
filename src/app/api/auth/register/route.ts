@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'crypto'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { registerSchema } from '@/lib/validation'
 import { checkRateLimit, clientIpFromHeaders } from '@/lib/rate-limit'
 import { generateReferralCode } from '@/lib/crypto'
 import { isDisposableEmail } from '@/lib/security'
+import { sendMail, verificationEmailHtml } from '@/lib/email'
+import { BASE_URL } from '@/lib/brand'
 
 export async function POST(req: NextRequest) {
   const ip = clientIpFromHeaders(req.headers)
@@ -53,6 +56,22 @@ export async function POST(req: NextRequest) {
       wallet: { create: {} },
     },
   })
+
+  // Envoi automatique de l'email de vérification (no-op silencieux si SMTP
+  // n'est pas configuré). L'utilisateur peut aussi le renvoyer depuis Paramètres.
+  try {
+    const token = randomBytes(32).toString('hex')
+    await prisma.verificationToken.create({
+      data: { identifier: email, token, expires: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+    })
+    await sendMail(
+      email,
+      'Vérifie ton adresse email — WeeAds',
+      verificationEmailHtml(`${BASE_URL}/api/auth/verify-email?token=${token}`)
+    )
+  } catch {
+    // On ne bloque jamais l'inscription si l'email échoue.
+  }
 
   return NextResponse.json({ ok: true, userId: user.id })
 }

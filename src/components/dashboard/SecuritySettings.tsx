@@ -50,7 +50,7 @@ export function EmailVerificationCard({ verified }: { verified: boolean }) {
 
 export function TwoFactorCard({ enabled }: { enabled: boolean }) {
   const router = useRouter()
-  const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null)
+  const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string; qrDataUrl?: string } | null>(null)
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -109,7 +109,22 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
         <div className="mt-4 space-y-4">
           <div>
             <p className="text-sm text-muted">
-              1. Dans ton app d&apos;authentification, ajoute un compte via « saisie manuelle » avec cette clé :
+              1. Scanne ce QR code avec ton app d&apos;authentification (Google Authenticator, Authy, 1Password…) :
+            </p>
+            {setup.qrDataUrl && (
+              <div className="mt-3 flex justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={setup.qrDataUrl}
+                  alt="QR code de configuration 2FA"
+                  width={200}
+                  height={200}
+                  className="rounded-xl border border-[var(--border)] bg-white p-2"
+                />
+              </div>
+            )}
+            <p className="mt-3 text-xs text-subtle">
+              Pas de caméra ? Saisis cette clé manuellement :
             </p>
             <div className="mt-2 flex items-center gap-2">
               <code className="flex-1 break-all rounded-control border border-[var(--border)] bg-[var(--control-hover)] p-3 text-xs">
@@ -126,9 +141,6 @@ export function TwoFactorCard({ enabled }: { enabled: boolean }) {
                 <Copy size={14} /> {copied ? 'Copié' : 'Copier'}
               </button>
             </div>
-            <p className="mt-2 text-xs text-subtle">
-              Ou colle ce lien dans une app compatible : <span className="break-all">{setup.otpauthUrl}</span>
-            </p>
           </div>
           <div>
             <p className="text-sm text-muted">2. Entre le code à 6 chiffres généré :</p>
